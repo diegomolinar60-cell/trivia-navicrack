@@ -749,7 +749,27 @@ function cambiarVotos(jugador, cambio) {
   dibujarVotacion(cambio > 0 ? jugador : null);
 }
 
-function eliminarMasVotado() {
+// ---------- Cuadro de confirmación propio (sin ventanas del navegador) ----------
+
+let resolverDialogo = null;
+
+function preguntar(texto, textoSi = "SÍ") {
+  $("dialogo-texto").textContent = texto;
+  $("dialogo-si").textContent = textoSi;
+  $("dialogo").hidden = false;
+  $("dialogo-si").focus();
+  return new Promise((resolver) => { resolverDialogo = resolver; });
+}
+
+function responderDialogo(respuesta) {
+  if (!resolverDialogo) return;
+  $("dialogo").hidden = true;
+  const r = resolverDialogo;
+  resolverDialogo = null;
+  r(respuesta);
+}
+
+async function eliminarMasVotado() {
   const maximo = Math.max(...estado.activos.map((j) => j.votos));
   const empatados = estado.activos.filter((j) => j.votos === maximo);
 
@@ -765,7 +785,7 @@ function eliminarMasVotado() {
   }
 
   const elegido = empatados[0];
-  const ok = confirm("¿Eliminar a " + elegido.nombre + " con " + maximo + " voto(s)?");
+  const ok = await preguntar("¿Eliminar a " + elegido.nombre + " con " + maximo + " voto(s)?", "SÍ, ELIMINAR");
   if (!ok) return;
 
   ocultarAviso(avisoVotacion);
@@ -1032,8 +1052,8 @@ function deshacerEliminacion() {
   dibujar();
 }
 
-function reiniciarJuego() {
-  const ok = confirm("¿Seguro que quieres reiniciar el juego? Se perderá la partida actual (los nombres se conservan).");
+async function reiniciarJuego() {
+  const ok = await preguntar("¿Reiniciar el juego? Se pierde la partida actual (los nombres se conservan).", "SÍ, REINICIAR");
   if (!ok) return;
 
   ocultarAviso(avisoVotacion);
@@ -1096,6 +1116,12 @@ $("btn-repetir-batalla").addEventListener("click", iniciarBatalla);
 $("btn-batalla-repetir").addEventListener("click", iniciarBatalla);
 $("btn-batalla-cerrar").addEventListener("click", cerrarBatalla);
 $("btn-pantalla").addEventListener("click", alternarPantallaCompleta);
+$("dialogo-si").addEventListener("click", () => responderDialogo(true));
+$("dialogo-no").addEventListener("click", () => responderDialogo(false));
+document.addEventListener("keydown", (e) => {
+  if ($("dialogo").hidden) return;
+  if (e.key === "Escape") responderDialogo(false);
+});
 
 // Letras de "TRIVIA MEGA CRACK" del corto, cada una con su color y su retraso de salto.
 ["TRIVIA", "MEGA CRACK"].forEach((linea, l) => {

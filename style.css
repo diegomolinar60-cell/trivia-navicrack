@@ -1896,3 +1896,70 @@ body.modo-mundo .particulas {
 .batalla-capa .batalla {
   text-align: center;
 }
+
+/* =========================================================
+   CUADRO DE CONFIRMACIÓN DEL JUEGO
+   ========================================================= */
+
+.dialogo {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.dialogo-caja {
+  width: 100%;
+  max-width: 560px;
+  padding: 24px 18px 18px;
+  text-align: center;
+  color: var(--blanco);
+  background: var(--negro);
+  border: 4px solid var(--blanco);
+  box-shadow: 0 0 0 4px var(--negro);
+  animation: aparecer 0.2s steps(2);
+}
+
+.dialogo-texto {
+  margin: 0 0 18px;
+  font-size: clamp(14px, 2vw, 22px);
+  line-height: 1.7;
+}
+
+.dialogo-botones {
+  display: flex;
+  gap: 12px;
+}
+
+.dialogo-botones .btn {
+  flex: 1;
+  margin: 0;
+}
+
+/* =========================================================
+   FRASES DE BURLA MÁS GRANDES
+   ========================================================= */
+
+.turno-frase {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.corto-burla {
+  max-width: 920px;
+  font-size: clamp(16px, 2.8vw, 36px);
+  line-height: 1.6;
+  padding: 14px 18px;
+  border-width: 4px;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .turno-frase {
+    font-size: clamp(14px, 1.6vw, 26px);
+    line-height: 1.6;
+  }
+}

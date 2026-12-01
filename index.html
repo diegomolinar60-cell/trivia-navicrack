@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trivia Navicrack</title>
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <!-- Decorado de fondo (solo visual) -->
@@ -145,7 +145,7 @@
         <button type="button" id="btn-ver-corto" class="btn btn-secundario">▶ VER CORTO DE RONDA</button>
         <button type="button" id="btn-ver-corto-jefe" class="btn btn-secundario">▶ VER CORTO DEL TOP</button>
         <button type="button" id="btn-ver-ronda-jefe" class="btn btn-secundario">▶ VER TOPS (10 AL FINAL)</button>
-        <p class="nota-efectos">VERSIÓN 7</p>
+        <p class="nota-efectos">VERSIÓN 8</p>
       </section>
 
       <!-- Común a ronda, votación y ganador -->
@@ -195,6 +195,17 @@
     </div>
   </div>
 
+  <!-- Cuadro de confirmación del juego -->
+  <div id="dialogo" class="dialogo" hidden role="dialog" aria-modal="true" aria-labelledby="dialogo-texto">
+    <div class="dialogo-caja">
+      <p id="dialogo-texto" class="dialogo-texto"></p>
+      <div class="dialogo-botones">
+        <button type="button" id="dialogo-no" class="btn btn-secundario">CANCELAR</button>
+        <button type="button" id="dialogo-si" class="btn btn-peligro">SÍ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Mensaje "¡FUERA!" que aparece al eliminar -->
   <div id="mensaje-fuera" class="mensaje-fuera" hidden>
     <div class="mensaje-caja">
@@ -222,6 +233,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
