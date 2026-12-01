@@ -1642,3 +1642,257 @@ body.modo-mundo .particulas {
 #btn-repetir-batalla {
   margin: 0 0 16px;
 }
+
+/* =========================================================
+   BOTÓN DE PANTALLA COMPLETA
+   ========================================================= */
+
+.btn-pantalla {
+  right: 52px;
+}
+
+/* =========================================================
+   BATALLA A PANTALLA COMPLETA
+   ========================================================= */
+
+.batalla-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #000;
+}
+
+.batalla-capa .batalla {
+  flex: none;
+  width: 480px;
+  height: 320px;
+  margin: 0;
+  border: 4px solid #111;
+}
+
+.batalla-botones {
+  display: flex;
+  gap: 12px;
+}
+
+.batalla-botones .btn {
+  width: auto;
+  margin: 0;
+  padding: 12px 22px;
+}
+
+.mencion-greta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #ff3b6b;
+  text-shadow: 2px 2px 0 #000;
+}
+
+/* =========================================================
+   BURLA AL ELIMINADO EN EL CORTO
+   ========================================================= */
+
+.corto-burla {
+  max-width: 640px;
+  margin: 0 auto 14px;
+  padding: 10px 14px;
+  font-size: clamp(11px, 1.6vw, 18px);
+  line-height: 1.7;
+  color: var(--blanco);
+  background: rgba(0, 0, 0, 0.75);
+  border: 3px solid var(--oro);
+}
+
+.corto.activo .corto-burla {
+  animation: aparecer-tarde 0.4s 2s both;
+}
+
+/* =========================================================
+   PANTALLA ANCHA (laptop / tele): todo cabe sin bajar
+   ========================================================= */
+
+.solo-movil { display: inline; }
+
+@media (min-width: 900px) and (orientation: landscape) {
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .solo-movil { display: none; }
+
+  .contenido {
+    max-width: none;
+    height: 100vh;
+    padding: 8px 16px calc(var(--suelo-alto) + 8px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 22vw, 340px);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+
+  .cabecera {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-top: 0;
+  }
+
+  h1 {
+    margin: 2px 0;
+    font-size: clamp(22px, 3vw, 44px);
+  }
+
+  .escenario {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .escenario > section:not([hidden]) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+  }
+
+  .lateral {
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lateral .panel {
+    margin: 0;
+    padding: 12px 10px;
+  }
+
+  /* Cartel de top más compacto */
+  .banner-jefe {
+    flex: none;
+    margin-bottom: 8px;
+    padding: 8px 12px;
+  }
+
+  .banner-jefe .calavera { width: 54px; }
+  .icono-mundo { font-size: 38px; }
+  .banner-jefe-top { font-size: 16px; margin-bottom: 4px; }
+
+  .marcador {
+    flex: none;
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    font-size: clamp(12px, 1.2vw, 18px);
+  }
+
+  .turno {
+    flex: none;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    font-size: clamp(13px, 1.3vw, 20px);
+  }
+
+  .turno-frase {
+    margin-top: 6px;
+    padding: 8px;
+    font-size: clamp(10px, 1vw, 15px);
+    text-align: center;
+  }
+
+  .instrucciones {
+    flex: none;
+    margin: 0 0 8px;
+    padding: 0;
+  }
+
+  /* Rejilla que se estira para llenar el hueco disponible */
+  .rejilla,
+  #rejilla-ronda {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 18px 12px;
+    padding-top: 14px;
+  }
+
+  .caja {
+    min-height: 0;
+    padding: 6px;
+  }
+
+  .caja-nombre {
+    font-size: clamp(11px, 1.2vw, 24px);
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .caja-boton {
+    min-height: 0;
+    height: 100%;
+    padding: 28px 6px 8px;
+    gap: 6px;
+  }
+
+  .caja-votos {
+    font-size: clamp(16px, 2vw, 32px);
+  }
+
+  .aviso {
+    flex: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+  }
+
+  .fila-botones {
+    flex: none;
+    display: flex;
+    gap: 12px;
+  }
+
+  .fila-botones .btn {
+    flex: 1;
+    margin-top: 10px;
+  }
+
+  .fila-botones .btn-secundario {
+    flex: 0 0 30%;
+  }
+
+  /* Portada: nombres en 3 columnas */
+  #pantalla-config #lista-nombres {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px 22px;
+    align-content: start;
+  }
+
+  #pantalla-config #lista-nombres li { margin: 0; }
+  #pantalla-config .fila-nombre input { padding: 7px 8px; }
+  #pantalla-config .btn { flex: none; }
+
+  /* Ganador centrado */
+  #pantalla-ganador {
+    justify-content: center;
+  }
+
+  /* Eliminados compactos */
+  #lista-eliminados li {
+    padding: 4px 6px;
+    font-size: 9px;
+  }
+}
+
+.batalla-capa .batalla {
+  text-align: center;
+}

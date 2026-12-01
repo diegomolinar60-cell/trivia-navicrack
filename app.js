@@ -433,6 +433,44 @@ const PIROPOS = [
   "{n}, esta pregunta es tuya. ¡Eres crack!"
 ];
 
+// Burla de despedida para el eliminado, en el corto de transición.
+const DESPEDIDAS = [
+  "Adiós, {n}. Nadie te va a extrañar... bueno, quizá tu silla.",
+  "{n} se va. El promedio de inteligencia acaba de subir.",
+  "Hasta nunca, {n}. Fuiste el eslabón más débil, y por mucho.",
+  "{n} eliminado. Por fin un poco de paz.",
+  "Chao, {n}. Te esperamos en la próxima... o mejor no.",
+  "{n}, tu participación fue como el wifi del vecino: débil.",
+  "Se fue {n}. Que alguien le explique qué pasó.",
+  "{n} sale del juego. Ni la Calavera te quería aquí.",
+  "Adiós, {n}. Tu cerebro ya puede volver a descansar.",
+  "{n}, gracias por participar. Literalmente solo eso.",
+  "Fuera {n}. Ahora sí se puede jugar en serio.",
+  "{n}, te vas como llegaste: sin respuestas.",
+  "Despidan a {n}. Lo intentó... creo.",
+  "{n} eliminado. Ni Google te habría salvado.",
+  "Bye, {n}. Te vamos a recordar... unos cinco minutos."
+];
+
+const DESPEDIDAS_GRETA = [
+  "Greta se va con la frente en alto. ¡Eres súper crack!",
+  "Aplausos para Greta: jugó como una campeona.",
+  "Greta sale, pero sigue siendo la más crack de todas.",
+  "Greta, gracias por darle nivel a este juego. ¡Eres una genia!"
+];
+
+function despedidaPara(nombre) {
+  if (esGreta(nombre)) {
+    return DESPEDIDAS_GRETA[Math.floor(Math.random() * DESPEDIDAS_GRETA.length)];
+  }
+  if (!Array.isArray(estado.bolsaDespedidas) || estado.bolsaDespedidas.length === 0) {
+    estado.bolsaDespedidas = barajar(DESPEDIDAS.map((_, i) => i));
+  }
+  const frase = DESPEDIDAS[estado.bolsaDespedidas.shift()].replaceAll("{n}", nombre);
+  guardarEstado();
+  return capitalizar(frase);
+}
+
 function esGreta(nombre) {
   return nombre.trim().toLowerCase() === "greta";
 }
@@ -507,7 +545,12 @@ function dibujarConfig() {
   });
 }
 
+function columnasPara(n) {
+  return n <= 2 ? 2 : Math.ceil(Math.sqrt(n * 1.8));
+}
+
 function dibujarRonda() {
+  rejillaRonda.style.setProperty("--cols", columnasPara(estado.activos.length));
   $("ronda-numero").textContent = "RONDA " + estado.ronda;
   $("ronda-jugadores").textContent = "JUGADORES: " + estado.activos.length;
   const terminados = turnosTerminados();
@@ -539,6 +582,7 @@ function dibujarVotacion(golpeado) {
   $("votacion-numero").textContent = "VOTACION · RONDA " + estado.ronda;
   $("votacion-total").textContent = "VOTOS: " + total;
 
+  rejillaVotos.style.setProperty("--cols", columnasPara(estado.activos.length));
   rejillaVotos.innerHTML = "";
   estado.activos.forEach((jugador) => {
     const li = document.createElement("li");
@@ -750,8 +794,9 @@ function eliminarMasVotado() {
 
 function cerrarMensajeFuera() {
   mensajeFuera.hidden = true;
+  const ultimo = estado.eliminados[estado.eliminados.length - 1];
   if (estado.pantalla === "ganador") iniciarBatalla();
-  else mostrarCorto();
+  else mostrarCorto({ eliminado: ultimo ? ultimo.nombre : "" });
 }
 
 // ---------- Tops: Calavera Crack (10, 5, 3, 2) y mundos de videojuego (9, 8, 7, 6, 4) ----------
@@ -854,6 +899,9 @@ function mostrarCorto(opciones = {}) {
   $("corto-mundo").textContent = tema ? tema.titulo : "";
   $("corto-mundo").hidden = !tema;
   $("corto-calavera").innerHTML = tema ? iconoTema(tema) : "";
+  const burla = opciones.eliminado ? despedidaPara(opciones.eliminado) : "";
+  $("corto-burla").textContent = burla ? "🎤 " + burla : "";
+  $("corto-burla").hidden = !burla;
   corto.className = "corto" + (esJefe ? " corto-jefe" : "") + (tema && !esJefe ? " corto-mundo corto-tema-" + tema.tipo : "");
 
   // Reiniciar las animaciones cada vez que aparece.
@@ -866,7 +914,7 @@ function mostrarCorto(opciones = {}) {
   if (esJefe) sonidos.cortoJefe(); else sonidos.corto();
 
   clearTimeout(temporizadorCorto);
-  temporizadorCorto = setTimeout(cerrarCorto, 4000);
+  temporizadorCorto = setTimeout(cerrarCorto, burla ? 6500 : 4000);
 }
 
 function cerrarCorto() {
@@ -900,6 +948,26 @@ function pararBatalla() {
   temporizadoresBatalla.forEach(clearTimeout);
   temporizadoresBatalla = [];
   batallaEnCurso = false;
+  $("batalla-capa").hidden = true;
+}
+
+// Cerrar la batalla (botón CONTINUAR): se ve la pantalla del ganador con su música.
+function cerrarBatalla() {
+  const estabaEnCurso = batallaEnCurso;
+  pararBatalla();
+  actualizarMusica();
+  if (estabaEnCurso) sonidos.ganador();
+}
+
+// El escenario mide 480 × 320 y se amplía para llenar la pantalla.
+function ajustarEscalaBatalla() {
+  const escala = Math.min(window.innerWidth / 480, (window.innerHeight - 90) / 320);
+  $("batalla").style.zoom = Math.max(0.5, escala).toFixed(3);
+}
+window.addEventListener("resize", ajustarEscalaBatalla);
+
+function capitalizar(texto) {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 function iniciarBatalla() {
@@ -907,7 +975,11 @@ function iniciarBatalla() {
   batallaMostrada = true;
   const ganador = estado.activos[0] ? estado.activos[0].nombre : "";
   const ultimo = estado.eliminados[estado.eliminados.length - 1];
-  const villano = ultimo ? ultimo.nombre : "LA CALAVERA";
+  // Greta nunca hace de villana: si queda 2.ª, el villano es la Calavera y ella recibe una mención.
+  const segundaEsGreta = Boolean(ultimo && esGreta(ultimo.nombre));
+  const villano = ultimo && !segundaEsGreta ? ultimo.nombre : "LA CALAVERA";
+  $("mencion-greta").hidden = !segundaEsGreta;
+  $("mencion-greta").textContent = segundaEsGreta ? capitalizar(ultimo.nombre) + ", 2DO LUGAR: ¡ERES SUPER CRACK!" : "";
 
   $("batalla-heroe-nombre").textContent = ganador;
   $("batalla-villano-nombre").textContent = villano;
@@ -923,6 +995,8 @@ function iniciarBatalla() {
   if (!$("batalla-villano-cuerpo").firstChild) $("batalla-villano-cuerpo").innerHTML = CALAVERA_SVG;
   if (!$("batalla-princesa").firstChild) $("batalla-princesa").innerHTML = PRINCESA_SVG;
 
+  $("batalla-capa").hidden = false;
+  ajustarEscalaBatalla();
   const batalla = $("batalla");
   batalla.classList.remove("activa");
   void batalla.offsetWidth;
@@ -979,6 +1053,20 @@ function cambiarSonido() {
   sonidos.turno();
 }
 
+function alternarPantallaCompleta() {
+  const doc = document;
+  const activa = doc.fullscreenElement || doc.webkitFullscreenElement;
+  try {
+    if (activa) (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc);
+    else {
+      const el = doc.documentElement;
+      (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+    }
+  } catch (e) {
+    // Algunos móviles (iPhone) no permiten pantalla completa en páginas web.
+  }
+}
+
 function cambiarMusica() {
   musicaActiva = !musicaActiva;
   hayInteraccion = true;
@@ -1005,6 +1093,9 @@ $("btn-ver-corto-jefe").addEventListener("click", verCortoJefe);
 $("btn-ver-ronda-jefe").addEventListener("click", verRondaJefe);
 $("btn-salir-vista").addEventListener("click", salirVistaPrevia);
 $("btn-repetir-batalla").addEventListener("click", iniciarBatalla);
+$("btn-batalla-repetir").addEventListener("click", iniciarBatalla);
+$("btn-batalla-cerrar").addEventListener("click", cerrarBatalla);
+$("btn-pantalla").addEventListener("click", alternarPantallaCompleta);
 
 // Letras de "TRIVIA MEGA CRACK" del corto, cada una con su color y su retraso de salto.
 ["TRIVIA", "MEGA CRACK"].forEach((linea, l) => {
