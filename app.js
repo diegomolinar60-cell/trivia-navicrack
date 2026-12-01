@@ -1193,7 +1193,8 @@ function conGorro(svg) {
 }
 
 function iconoTema(tema) {
-  return esCastillo(tema) ? CALAVERA_SVG : conGorro(pixelSVG(SPRITES[tema.tipo], "personaje"));
+  // Sin gorro en el cartel y en la transición (allí se deformaba y tapaba el corto).
+  return esCastillo(tema) ? CALAVERA_SVG : pixelSVG(SPRITES[tema.tipo], "personaje");
 }
 
 function dibujarTema() {
