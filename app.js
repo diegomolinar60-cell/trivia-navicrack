@@ -978,6 +978,68 @@ const SPRITES = {
     colores: { P: "#ff3b6b", W: "#ffd0dc" },
     filas: [".PP.PP.", "PWPPPPP", "PPPPPPP", ".PPPPP.", "..PPP..", "...P..."]
   },
+  // Navidad: gorro de Santa, árbol y regalo azul
+  gorro: {
+    colores: { R: "#e8372c", r: "#b01e16", W: "#ffffff" },
+    filas: [
+      "......WW..",
+      ".....RrWW.",
+      "....RRRr..",
+      "...RRRRR..",
+      "..RRRRRRr.",
+      ".WWWWWWWW.",
+      "WWWWWWWWWW"
+    ]
+  },
+  arbol: {
+    colores: { Y: "#ffd23f", G: "#2fb34a", g: "#1d7a30", R: "#e8372c", B: "#3a8dff", T: "#6b4423", W: "#ffffff" },
+    filas: [
+      "......Y......",
+      ".....YYY.....",
+      "......G......",
+      ".....GgG.....",
+      "....GRGgG....",
+      "...WWGGBWW...",
+      "....GGgGG....",
+      "...GGYGgGR...",
+      "..WWGGgGGWW..",
+      "...GBGGgRG...",
+      "..GGgGGGGgG..",
+      ".GGRGGgGYGGG.",
+      "WWWWGGGgWWWWW",
+      "..GGgBGGGRG..",
+      ".GGGGgGGGgGG.",
+      "GGYGGGRGgGBGG",
+      ".....TTT.....",
+      ".....TTT....."
+    ]
+  },
+  regaloRojo: {
+    colores: { R: "#e8372c", r: "#9e1b14", G: "#2fb34a", Y: "#ffc21a" },
+    filas: [
+      "..YY..YY..",
+      "...YYYY...",
+      "RRRRGGRRRR",
+      "rrrrGGrrrr",
+      ".RRRGGRRR.",
+      ".GGGGGGGG.",
+      ".RRRGGRRR.",
+      ".rrrGGrrr."
+    ]
+  },
+  regaloAzul: {
+    colores: { B: "#3a8dff", b: "#1d4fa0", Y: "#ffc21a", W: "#ffffff" },
+    filas: [
+      "..WW..WW..",
+      "...WWWW...",
+      "BBBBYYBBBB",
+      "bbbbYYbbbb",
+      ".BBBYYBBB.",
+      ".YYYYYYYY.",
+      ".BBBYYBBB.",
+      ".bbbYYbbb."
+    ]
+  },
   iconoMusica: {
     colores: { K: "#111" },
     filas: ["...KKKKK", "...K...K", "...K...K", "...K...K", ".KKK.KKK", "KKKK.KKK", "KKKK.KKK", ".KK...K."]
@@ -1000,7 +1062,7 @@ const SPRITES = {
 
 const TEMAS_TOP = {
   10: { tipo: "jefe", top: "¡TOP 10!", titulo: "CASTILLO CALAVERA", frase: "LA CALAVERA CRACK DESPIERTA" },
-  9:  { tipo: "hielo", top: "¡TOP 9!", titulo: "MUNDO HIELO", frase: "EL MUÑECO DE NIEVE TE VIGILA" },
+  9:  { tipo: "hielo", top: "¡TOP 9!", titulo: "MUNDO HIELO", frase: "EL HOMBRE DE NIEVE TE VIGILA" },
   8:  { tipo: "espacio", top: "¡TOP 8!", titulo: "GALAXIA ARCADE", frase: "EL ALIEN QUIERE TU CEREBRO" },
   7:  { tipo: "selva", top: "¡TOP 7!", titulo: "SELVA PERDIDA", frase: "EL TUCAN SABE TODAS LAS RESPUESTAS" },
   6:  { tipo: "fantasma", top: "¡TOP 6!", titulo: "MANSION FANTASMA", frase: "ALGO TE ESTA MIRANDO..." },
@@ -1050,8 +1112,13 @@ const CALAVERA_SVG =
   '<rect x="7" y="10" width="1" height="1" fill="#111"/><rect x="9" y="10" width="1" height="1" fill="#111"/></g>' +
   '</svg>';
 
+// Pone un gorro de Santa encima de un sprite (temática navideña).
+function conGorro(svg) {
+  return '<div class="con-gorro">' + pixelSVG(SPRITES.gorro, "gorro") + svg + "</div>";
+}
+
 function iconoTema(tema) {
-  return esCastillo(tema) ? CALAVERA_SVG : pixelSVG(SPRITES[tema.tipo], "personaje");
+  return esCastillo(tema) ? CALAVERA_SVG : conGorro(pixelSVG(SPRITES[tema.tipo], "personaje"));
 }
 
 function dibujarTema() {
@@ -1065,7 +1132,7 @@ function dibujarTema() {
   const personaje = $("personaje-mundo");
   const tipoPersonaje = tema && !esCastillo(tema) ? tema.tipo : "";
   if (personaje.dataset.tipo !== tipoPersonaje) {
-    personaje.innerHTML = tipoPersonaje ? pixelSVG(SPRITES[tipoPersonaje], "personaje") : "";
+    personaje.innerHTML = tipoPersonaje ? conGorro(pixelSVG(SPRITES[tipoPersonaje], "personaje")) : "";
     personaje.dataset.tipo = tipoPersonaje;
   }
   $("btn-salir-vista").hidden = !vistaPreviaJefe;
@@ -1081,6 +1148,27 @@ function dibujarTema() {
     $("banner-jefe-frase").textContent = tema.titulo + ": " + tema.frase;
   }
 }
+
+// ---------- Navidad en todos los escenarios ----------
+(function decorarNavidad() {
+  // Nevada suave por encima de todo
+  const nevada = document.querySelector(".nevada");
+  for (let i = 0; i < 36; i++) {
+    const c = document.createElement("span");
+    c.style.setProperty("--x", Math.random() * 100 + "vw");
+    c.style.setProperty("--t", 4 + Math.random() * 3 + "px");
+    c.style.setProperty("--dur", 7 + Math.random() * 8 + "s");
+    c.style.setProperty("--retraso", -Math.random() * 15 + "s");
+    c.style.setProperty("--viento", (Math.random() * 80 - 40) + "px");
+    nevada.append(c);
+  }
+  // Árbol de Navidad y regalos sobre el suelo
+  document.getElementById("arbol-navidad").innerHTML = pixelSVG(SPRITES.arbol, "arbol");
+  document.getElementById("regalo-suelo-1").innerHTML = pixelSVG(SPRITES.regaloRojo);
+  document.getElementById("regalo-suelo-2").innerHTML = pixelSVG(SPRITES.regaloAzul);
+  // Gorro de Santa para Navi
+  document.querySelector(".navi-salto").insertAdjacentHTML("afterbegin", pixelSVG(SPRITES.gorro, "gorro gorro-navi"));
+})();
 
 // Partículas del decorado (copos, estrellas, hojas, fantasmas, neones).
 (function crearParticulas() {
@@ -1203,10 +1291,10 @@ function iniciarBatalla() {
   $("batalla-final").append(
     document.createTextNode("¡" + ganador + " DERROTO A " + villano + "!"),
     document.createElement("br"),
-    document.createTextNode("Y SE LLEVA EL REGALO NAVIDEÑO")
+    document.createTextNode("Y SE LLEVA EL REGALO DE NAVIDAD")
   );
   const heroe = $("batalla-heroe-cuerpo");
-  if (!heroe.firstChild) heroe.innerHTML = document.querySelector(".navi-sprite").outerHTML;
+  if (!heroe.firstChild) heroe.innerHTML = conGorro(document.querySelector(".navi-sprite").outerHTML);
   if (!$("batalla-villano-cuerpo").firstChild) $("batalla-villano-cuerpo").innerHTML = CALAVERA_SVG;
   if (!$("batalla-regalo-tapa").firstChild) {
     $("batalla-regalo-tapa").innerHTML = pixelSVG(SPRITES.regaloTapa);

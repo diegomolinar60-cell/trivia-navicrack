@@ -2464,3 +2464,203 @@ body.modo-final .rayo { display: block; animation: relampago 5s infinite; }
     100% { transform: translateX(80vw); }
   }
 }
+
+/* =========================================================
+   TEMÁTICA NAVIDEÑA EN TODOS LOS ESCENARIOS (versión 14)
+   ========================================================= */
+
+/* Capa por encima de todo: luces arriba y nevada (no bloquea los clics) */
+.navidad-capa {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Guirnalda de luces que parpadean */
+.guirnalda,
+.guirnalda::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18px;
+  background-image:
+    radial-gradient(circle at 50% 60%, #e8372c 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 60%, #2fb34a 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 60%, #ffd23f 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 60%, #3a8dff 0 5px, transparent 6px),
+    linear-gradient(#1b3d1f, #1b3d1f);
+  background-size: 96px 18px, 96px 18px, 96px 18px, 96px 18px, 100% 3px;
+  background-position: 0 4px, 24px 4px, 48px 4px, 72px 4px, 0 4px;
+  background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+}
+.guirnalda::after {
+  content: "";
+  /* mismas luces con los colores rotados: al alternar parece que parpadean */
+  background-position: 24px 4px, 48px 4px, 72px 4px, 0 4px, 0 4px;
+  animation: luces 1.2s steps(1) infinite;
+}
+@keyframes luces {
+  0%   { opacity: 1; }
+  50%  { opacity: 0; }
+}
+
+/* Nevada suave */
+.nevada span {
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+  width: var(--t);
+  height: var(--t);
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0.85;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.9);
+  animation: nevar var(--dur) linear var(--retraso) infinite;
+}
+@keyframes nevar {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(var(--viento), 105vh); }
+}
+
+/* Hueco arriba para la guirnalda */
+.contenido { padding-top: 26px; }
+
+.edicion-navidad {
+  margin: 0 0 4px;
+  font-size: 10px;
+  color: #fff;
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 0 var(--rojo), -1px -1px 0 #1d7a30;
+}
+
+/* Nieve encima de bloques, marcador y paneles */
+.caja::before,
+.marcador::before,
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  right: -6px;
+  height: 11px;
+  background:
+    radial-gradient(circle at 18% 100%, #fff 0 5px, transparent 6px),
+    radial-gradient(circle at 62% 100%, #fff 0 4px, transparent 5px),
+    linear-gradient(#fff, #e9f4ff);
+  background-size: 100% 16px, 100% 15px, 100% 9px;
+  background-repeat: no-repeat;
+  border-radius: 8px 8px 4px 4px;
+  pointer-events: none;
+  z-index: 1;
+}
+.marcador, .panel { position: relative; }
+
+/* Suelo nevado */
+.suelo { border-top: 8px solid #f4fbff; }
+
+/* Árbol de Navidad y regalos sobre el suelo */
+.arbol-navidad {
+  position: absolute;
+  right: 3%;
+  bottom: var(--suelo-alto);
+  width: 92px;
+  z-index: 1;
+}
+.arbol-navidad svg { width: 100%; filter: drop-shadow(0 0 6px rgba(255, 210, 63, 0.6)); }
+.arbol-navidad::after {
+  /* estrella que brilla */
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 150, 0.9), transparent 70%);
+  animation: brillo-estrella 1s ease-in-out infinite alternate;
+}
+@keyframes brillo-estrella {
+  from { opacity: 0.3; transform: translateX(-50%) scale(1); }
+  to   { opacity: 1; transform: translateX(-50%) scale(1.8); }
+}
+.regalos-suelo {
+  position: absolute;
+  right: calc(3% + 100px);
+  bottom: var(--suelo-alto);
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  z-index: 1;
+}
+.regalos-suelo span { display: block; width: 40px; }
+.regalos-suelo span + span { width: 32px; }
+
+/* Variantes del árbol según el mundo */
+.tema-ciber .arbol-navidad svg { filter: drop-shadow(0 0 4px #00e5ff) drop-shadow(0 0 10px #ff2fa0); }
+.tema-espacio .arbol-navidad svg { filter: drop-shadow(0 0 8px #7dffb0); }
+.tema-fantasma .arbol-navidad svg { filter: brightness(0.75) drop-shadow(0 0 8px #c59bff); }
+.modo-jefe .arbol-navidad svg { filter: drop-shadow(0 0 10px #ff5a00); }
+
+/* Gorros de Santa */
+.con-gorro { position: relative; display: block; }
+.con-gorro .gorro {
+  position: absolute;
+  top: -24%;
+  left: 20%;
+  width: 62%;
+  z-index: 1;
+}
+.navi-salto { position: relative; }
+.gorro-navi {
+  position: absolute;
+  top: -12px;
+  left: 10px;
+  width: 30px;
+  z-index: 1;
+}
+.batalla-heroe-cuerpo .con-gorro .gorro { top: -12px; left: 10px; width: 30px; }
+
+/* La batalla también nieva y lleva luces: la capa navideña ya está encima */
+
+/* Pantalla ancha: árbol y regalos sobre el suelo, a la vista */
+@media (min-width: 900px) and (orientation: landscape) {
+  .contenido { padding-top: 22px; }
+  .edicion-navidad { font-size: 9px; margin: 0; }
+  .arbol-navidad { bottom: 2px; width: 46px; z-index: 2; }
+  .regalos-suelo { bottom: 2px; right: calc(3% + 54px); z-index: 2; }
+  .regalos-suelo span { width: 30px; }
+  .regalos-suelo span + span { width: 24px; }
+  .gorro-navi { top: -10px; left: 8px; width: 25px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+  }
+}
+
+/* Luces más grandes y visibles */
+.guirnalda,
+.guirnalda::after {
+  height: 28px;
+  background-image:
+    radial-gradient(circle at 50% 50%, #ff4d3d 0 7px, transparent 8px),
+    radial-gradient(circle at 50% 50%, #3fd65c 0 7px, transparent 8px),
+    radial-gradient(circle at 50% 50%, #ffe14d 0 7px, transparent 8px),
+    radial-gradient(circle at 50% 50%, #5aa8ff 0 7px, transparent 8px),
+    linear-gradient(#1b3d1f, #1b3d1f);
+  background-size: 120px 28px, 120px 28px, 120px 28px, 120px 28px, 100% 3px;
+  background-position: 0 6px, 30px 6px, 60px 6px, 90px 6px, 0 8px;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7));
+}
+.guirnalda::after {
+  background-position: 30px 6px, 60px 6px, 90px 6px, 0 6px, 0 8px;
+}
+.contenido { padding-top: 34px; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .contenido { padding-top: 30px; }
+}
