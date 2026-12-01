@@ -806,9 +806,17 @@ async function eliminarMasVotado() {
   if (estado.activos.length > 1) empezarTurnosDeRonda();
 
   estado.pantalla = estado.activos.length === 1 ? "ganador" : "ronda";
-  // La batalla final empieza al cerrar el "¡FUERA!", no antes.
-  if (estado.pantalla === "ganador") batallaMostrada = true;
   guardarEstado();
+
+  // Final: sin "¡FUERA!" ni pantalla del ganador; directo a la batalla y después al ganador.
+  if (estado.pantalla === "ganador") {
+    jugadoresMostrados = null;
+    iniciarBatalla();
+    dibujar();
+    window.scrollTo(0, 0);
+    return;
+  }
+
   dibujar();
   window.scrollTo(0, 0);
 
@@ -1232,6 +1240,7 @@ function iniciarBatalla() {
     actualizarMusica();
     sonidos.ganador();
   });
+  en(19, cerrarBatalla);
 }
 
 function deshacerEliminacion() {
