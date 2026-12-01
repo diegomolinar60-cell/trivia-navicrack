@@ -764,6 +764,16 @@ function dibujarEliminados() {
 
 // ---------- Acciones ----------
 
+// Portada: recuperar la lista original de 18 jugadores
+async function restaurarJugadores() {
+  const ok = await preguntar("¿Volver a poner los 18 jugadores originales?", "SÍ, RESTAURAR");
+  if (!ok) return;
+  estado.nombresConfig = NOMBRES_INICIALES.slice();
+  ocultarAviso(avisoConfig);
+  guardarEstado();
+  dibujar();
+}
+
 function anadirJugador() {
   estado.nombresConfig.push("");
   guardarEstado();
@@ -1478,7 +1488,7 @@ function deshacerEliminacion() {
 }
 
 async function reiniciarJuego() {
-  const ok = await preguntar("¿Reiniciar el juego? Se pierde la partida actual (los nombres se conservan).", "SÍ, REINICIAR");
+  const ok = await preguntar("¿Reiniciar el juego? Se pierde la partida actual y vuelven los 18 jugadores.", "SÍ, REINICIAR");
   if (!ok) return;
 
   ocultarAviso(avisoVotacion);
@@ -1486,7 +1496,8 @@ async function reiniciarJuego() {
   pararBatalla();
   batallaMostrada = false;
   jugadoresMostrados = null;
-  estado = estadoInicial(estado.nombresConfig);
+  // Siempre vuelven los 18 jugadores originales
+  estado = estadoInicial(NOMBRES_INICIALES);
   guardarEstado();
   dibujar();
   window.scrollTo(0, 0);
@@ -1523,6 +1534,7 @@ function cambiarMusica() {
 // ---------- Botones ----------
 
 $("btn-anadir").addEventListener("click", anadirJugador);
+$("btn-restaurar").addEventListener("click", restaurarJugadores);
 $("btn-empezar").addEventListener("click", empezarJuego);
 $("btn-siguiente").addEventListener("click", siguienteTurno);
 $("btn-votar").addEventListener("click", irAVotacion);

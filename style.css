@@ -2753,3 +2753,10 @@ body.modo-final .rayo { display: block; animation: relampago 5s infinite; }
   margin: 10px 0 0;
   padding: 12px 22px;
 }
+
+/* Portada: botones Agregar y Restaurar uno al lado del otro */
+.fila-portada { display: flex; gap: 10px; }
+.fila-portada .btn { flex: 1; }
+.fila-portada .btn-secundario { font-size: 12px; }
+#pantalla-config .fila-portada { flex: none; }
+#pantalla-config .fila-portada .btn { flex: 1 1 0; min-width: 0; margin-top: 10px; }

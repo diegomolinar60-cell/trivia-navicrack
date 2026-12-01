@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trivia Navicrack</title>
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
   <!-- Decorado de fondo (solo visual) -->
@@ -115,7 +115,10 @@
     <section id="pantalla-config" class="panel" hidden>
       <h2>JUGADORES</h2>
       <ol id="lista-nombres"></ol>
-      <button type="button" id="btn-anadir" class="btn">+ AGREGAR JUGADOR</button>
+      <div class="fila-botones fila-portada">
+        <button type="button" id="btn-anadir" class="btn">+ AGREGAR JUGADOR</button>
+        <button type="button" id="btn-restaurar" class="btn btn-secundario">RESTAURAR LOS 18</button>
+      </div>
       <p id="aviso-config" class="aviso" hidden></p>
       <button type="button" id="btn-empezar" class="btn btn-principal">EMPEZAR JUEGO</button>
     </section>
@@ -175,7 +178,7 @@
         <button type="button" id="btn-ver-corto" class="btn btn-secundario">VER CORTO DE RONDA</button>
         <button type="button" id="btn-ver-corto-jefe" class="btn btn-secundario">VER CORTO DEL TOP</button>
         <button type="button" id="btn-ver-ronda-jefe" class="btn btn-secundario">VER TOPS (10 AL FINAL)</button>
-        <p class="nota-efectos">VERSIÓN 17</p>
+        <p class="nota-efectos">VERSIÓN 18</p>
       </section>
 
       <!-- Común a ronda, votación y ganador -->
@@ -293,6 +296,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>
