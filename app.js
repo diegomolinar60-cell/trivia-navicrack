@@ -264,6 +264,68 @@ function elegirSiguienteTurno() {
   const nombresActivos = estado.activos.map((j) => j.nombre);
   estado.turno.bolsa = estado.turno.bolsa.filter((n) => nombresActivos.includes(n));
   estado.turno.actual = estado.turno.bolsa.length ? estado.turno.bolsa.shift() : null;
+  estado.turno.frase = estado.turno.actual ? fraseParaTurno(estado.turno.actual) : "";
+}
+
+// ---------- Burlas del presentador (y piropos para Greta) ----------
+
+const BURLAS = [
+  "{n}, tranquilo: nadie espera nada de ti.",
+  "Turno de {n}. Que alguien llame a un adulto.",
+  "{n}, tu única neurona pide vacaciones.",
+  "Atención: {n} va a intentar pensar. Abróchense los cinturones.",
+  "{n}, si la ignorancia diera puntos, ya habrías ganado.",
+  "Le toca a {n}. Bajen las expectativas, por favor.",
+  "{n}, piensa rápido... bueno, piensa.",
+  "{n}, eres la razón por la que el champú trae instrucciones.",
+  "Con ustedes, {n}: el rival más débil desde que nació.",
+  "{n}, hoy es un buen día para sorprendernos. Aunque lo dudo.",
+  "{n}, tu cerebro está en modo avión.",
+  "Turno de {n}. Aquí Google no te puede ayudar.",
+  "{n}, ¿estudiaste o nada más vienes a decorar?",
+  "{n}, eres como un error 404: respuesta no encontrada.",
+  "Ánimo, {n}. Hasta un reloj descompuesto atina dos veces al día.",
+  "{n}, contesta lo que sea, total, ya nos acostumbramos.",
+  "{n}, tu wifi mental tiene una rayita.",
+  "Le toca a {n}. Que sea rápido, para sufrir menos.",
+  "{n}, eres el motivo por el que este juego tiene botón de deshacer.",
+  "{n}, si fallas, nadie se va a sorprender.",
+  "{n}, tienes cara de que vas a decir \"paso\".",
+  "Aplausos para {n}... por llegar hasta aquí sin ayuda.",
+  "{n}, cargando respuesta... 1%... 2%... error.",
+  "{n}, hoy vienes con todo: con todo el desconocimiento.",
+  "{n}, tu potencial es enorme. Lástima que no lo uses.",
+  "{n}, la última vez que acertaste fue por accidente.",
+  "Silencio todos: {n} está procesando. Esto va para largo.",
+  "{n}, haz como que sabes. Te sale muy bien.",
+  "{n}, eres el eslabón suelto de esta cadena.",
+  "Turno de {n}. Que Dios nos agarre confesados."
+];
+
+const PIROPOS = [
+  "{n}, la mente más brillante de esta sala. Adelante, reina.",
+  "Turno de {n}. Los demás, tomen apuntes.",
+  "{n}, tú no necesitas suerte: tienes cerebro.",
+  "Con ustedes, {n}: la verdadera ganadora moral.",
+  "{n}, ilumínanos con tu sabiduría.",
+  "{n}, el resto juega; tú das cátedra.",
+  "Le toca a {n}. Por fin alguien que sabe.",
+  "{n}, si todos fueran como tú, este juego no tendría chiste."
+];
+
+function esGreta(nombre) {
+  return nombre.trim().toLowerCase() === "greta";
+}
+
+// Elige una frase al azar sin repetir hasta agotar la lista.
+function fraseParaTurno(nombre) {
+  const lista = esGreta(nombre) ? PIROPOS : BURLAS;
+  const clave = esGreta(nombre) ? "bolsaPiropos" : "bolsaBurlas";
+  if (!Array.isArray(estado[clave]) || estado[clave].length === 0) {
+    estado[clave] = barajar(lista.map((_, i) => i));
+  }
+  const indice = estado[clave].shift();
+  return lista[indice].replaceAll("{n}", nombre);
 }
 
 function turnosTerminados() {
@@ -328,6 +390,8 @@ function dibujarRonda() {
   const terminados = turnosTerminados();
   $("turno-nombre").textContent = terminados ? "¡YA JUGARON TODOS!" : (estado.turno.actual || "—");
   $("turno-quedan").textContent = terminados ? "" : "QUEDAN: " + estado.turno.bolsa.length;
+  $("turno-frase").textContent = terminados ? "" : (estado.turno.frase || "");
+  $("turno-frase").hidden = terminados || !estado.turno.frase;
   $("btn-siguiente").disabled = terminados;
   $("btn-siguiente").textContent = estado.turno.bolsa.length === 0 && !terminados
     ? "FIN DE TURNOS ▶" : "SIGUIENTE TURNO ▶";

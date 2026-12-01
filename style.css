@@ -361,8 +361,23 @@ h2 {
   color: var(--rojo);
 }
 
+.turno-frase {
+  display: block;
+  margin: 10px 0 0;
+  padding: 10px;
+  font-size: 10px;
+  line-height: 1.8;
+  color: var(--blanco);
+  background: var(--negro);
+  text-align: left;
+}
+
+.turno-frase::before {
+  content: "🎤 ";
+}
+
 #turno-quedan {
-  display: inline-block;
+  display: block;
   margin-top: 6px;
   font-size: 9px;
   opacity: 0.7;
