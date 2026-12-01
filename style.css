@@ -207,6 +207,24 @@ h2 {
   cursor: pointer;
 }
 
+.btn-musica {
+  right: auto;
+  left: 0;
+}
+
+/* En pantallas estrechas los botones van encima del título */
+@media (max-width: 620px) {
+  .cabecera { padding-top: 52px; }
+}
+
+/* Música apagada: nota tachada */
+.btn-musica.apagado {
+  opacity: 0.5;
+  background:
+    linear-gradient(to top right, transparent 46%, var(--rojo) 46%, var(--rojo) 54%, transparent 54%),
+    var(--blanco);
+}
+
 /* ---------- Paneles ---------- */
 
 .panel {

@@ -54,11 +54,16 @@ let estado = cargarEstado();
 let sonidoActivo = localStorage.getItem(CLAVE_SONIDO) !== "no";
 let audio = null;
 
+function obtenerAudio() {
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state === "suspended") audio.resume();
+  return audio;
+}
+
 function tono(frecuencia, inicio, duracion, tipo = "square", volumen = 0.12, frecuenciaFinal = null) {
   if (!sonidoActivo) return;
   try {
-    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === "suspended") audio.resume();
+    obtenerAudio();
     const t0 = audio.currentTime + inicio;
     const osc = audio.createOscillator();
     const gan = audio.createGain();
@@ -88,6 +93,113 @@ const sonidos = {
     notas.forEach(([f, d]) => { tono(f, t, d, "square", 0.1); t += d + 0.02; });
   }
 };
+
+// ---------- Música de fondo (chiptune original, una melodía por pantalla) ----------
+
+const CLAVE_MUSICA = "rivalMasDebilMusica";
+let musicaActiva = localStorage.getItem(CLAVE_MUSICA) !== "no";
+let hayInteraccion = false; // el navegador solo deja sonar tras el primer toque
+
+// Notas en número MIDI (60 = Do central); 0 = silencio. Cada paso es una corchea.
+const PISTAS = {
+  ronda: {
+    tempo: 138,
+    melodia: [
+      72, 0, 76, 79, 77, 76, 74, 0, 71, 0, 74, 77, 76, 74, 72, 0,
+      69, 72, 76, 0, 74, 72, 71, 72, 74, 0, 79, 0, 77, 76, 74, 0
+    ],
+    bajo: [
+      48, 0, 55, 0, 48, 0, 55, 0, 43, 0, 50, 0, 43, 0, 50, 0,
+      45, 0, 52, 0, 45, 0, 52, 0, 41, 0, 48, 0, 43, 0, 50, 0
+    ]
+  },
+  votacion: {
+    tempo: 100,
+    melodia: [69, 0, 0, 72, 0, 71, 0, 0, 68, 0, 0, 71, 0, 69, 0, 0],
+    bajo:    [45, 45, 45, 45, 45, 45, 45, 45, 40, 40, 40, 40, 40, 40, 40, 40]
+  },
+  ganador: {
+    tempo: 156,
+    melodia: [72, 76, 79, 84, 0, 79, 84, 0, 77, 81, 84, 89, 0, 84, 86, 0],
+    bajo:    [48, 0, 48, 0, 48, 0, 48, 0, 53, 0, 53, 0, 55, 0, 55, 0]
+  }
+};
+
+const musica = { pista: null, paso: 0, siguiente: 0, temporizador: null, salida: null };
+
+function frecuenciaMidi(n) {
+  return 440 * Math.pow(2, (n - 69) / 12);
+}
+
+function notaMusica(n, t, duracion, tipo, volumen) {
+  const osc = audio.createOscillator();
+  const gan = audio.createGain();
+  osc.type = tipo;
+  osc.frequency.setValueAtTime(frecuenciaMidi(n), t);
+  gan.gain.setValueAtTime(volumen, t);
+  gan.gain.exponentialRampToValueAtTime(0.0005, t + duracion);
+  osc.connect(gan).connect(musica.salida);
+  osc.start(t);
+  osc.stop(t + duracion + 0.02);
+}
+
+// Programa las notas que tocan en los próximos 0,2 s.
+function programarMusica() {
+  const pista = PISTAS[musica.pista];
+  if (!pista) return;
+  const corchea = 60 / pista.tempo / 2;
+  while (musica.siguiente < audio.currentTime + 0.2) {
+    const i = musica.paso % pista.melodia.length;
+    if (pista.melodia[i]) notaMusica(pista.melodia[i], musica.siguiente, corchea * 0.9, "square", 0.035);
+    const b = pista.bajo[i % pista.bajo.length];
+    if (b) notaMusica(b, musica.siguiente, corchea * 0.95, "triangle", 0.08);
+    musica.siguiente += corchea;
+    musica.paso++;
+  }
+}
+
+function pararMusica() {
+  clearInterval(musica.temporizador);
+  musica.temporizador = null;
+  if (musica.salida) {
+    // Bajada rápida de volumen para que no corte en seco.
+    const s = musica.salida;
+    s.gain.setTargetAtTime(0, audio.currentTime, 0.05);
+    setTimeout(() => s.disconnect(), 400);
+    musica.salida = null;
+  }
+  musica.pista = null;
+}
+
+function actualizarMusica() {
+  const deseada = !musicaActiva || !hayInteraccion ? null
+    : estado.pantalla === "votacion" ? "votacion"
+    : estado.pantalla === "ganador" ? "ganador"
+    : "ronda";
+  if (deseada === musica.pista) return;
+  if (musica.pista) pararMusica();
+  if (!deseada) return;
+  try {
+    obtenerAudio();
+    musica.salida = audio.createGain();
+    musica.salida.gain.value = 1;
+    musica.salida.connect(audio.destination);
+    musica.pista = deseada;
+    musica.paso = 0;
+    musica.siguiente = audio.currentTime + 0.1;
+    programarMusica();
+    musica.temporizador = setInterval(programarMusica, 50);
+  } catch (e) {
+    musica.pista = null; // Sin música si el navegador no lo permite.
+  }
+}
+
+// Arrancar la música con el primer toque en la página.
+document.addEventListener("pointerdown", () => {
+  if (hayInteraccion) return;
+  hayInteraccion = true;
+  actualizarMusica();
+}, { capture: true });
 
 // ---------- Elementos de la página ----------
 
@@ -170,6 +282,8 @@ function dibujar() {
   });
   zonaPartida.hidden = estado.pantalla === "config";
   $("btn-sonido").textContent = sonidoActivo ? "🔊" : "🔇";
+  $("btn-musica").classList.toggle("apagado", !musicaActiva);
+  actualizarMusica();
 
   if (estado.pantalla === "config") dibujarConfig();
   if (estado.pantalla === "ronda") dibujarRonda();
@@ -454,6 +568,13 @@ function cambiarSonido() {
   sonidos.turno();
 }
 
+function cambiarMusica() {
+  musicaActiva = !musicaActiva;
+  hayInteraccion = true;
+  localStorage.setItem(CLAVE_MUSICA, musicaActiva ? "si" : "no");
+  dibujar();
+}
+
 // ---------- Botones ----------
 
 $("btn-anadir").addEventListener("click", anadirJugador);
@@ -465,6 +586,7 @@ $("btn-eliminar").addEventListener("click", eliminarMasVotado);
 $("btn-deshacer").addEventListener("click", deshacerEliminacion);
 $("btn-reiniciar").addEventListener("click", reiniciarJuego);
 $("btn-sonido").addEventListener("click", cambiarSonido);
+$("btn-musica").addEventListener("click", cambiarMusica);
 mensajeFuera.addEventListener("click", cerrarMensajeFuera);
 
 dibujar();
