@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trivia Navicrack</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <!-- Decorado de fondo (solo visual) -->
@@ -15,6 +15,14 @@
     <div class="colina colina-1"></div>
     <div class="colina colina-2"></div>
     <div class="suelo"></div>
+
+    <!-- Castillo de lava (solo en rondas jefe) -->
+    <div class="lava">
+      <span class="bola-fuego bf-1"></span>
+      <span class="bola-fuego bf-2"></span>
+      <span class="bola-fuego bf-3"></span>
+      <span class="bola-fuego bf-4"></span>
+    </div>
 
     <!-- Navi: personaje original en pixel art que corre y salta -->
     <div class="navi">
@@ -63,6 +71,14 @@
       <button type="button" id="btn-musica" class="btn-sonido btn-musica" aria-label="Activar o quitar música">🎵</button>
       <button type="button" id="btn-sonido" class="btn-sonido" aria-label="Activar o quitar sonido">🔊</button>
     </header>
+
+    <!-- Cartel de ronda jefe: la Calavera Crack (se rellena desde app.js) -->
+    <div id="banner-jefe" class="banner-jefe" hidden>
+      <div class="banner-jefe-texto">
+        <p id="banner-jefe-top" class="banner-jefe-top"></p>
+        <p id="banner-jefe-frase" class="banner-jefe-frase"></p>
+      </div>
+    </div>
 
     <!-- Pantalla 1: Configuración -->
     <section id="pantalla-config" class="panel" hidden>
@@ -127,6 +143,22 @@
     </div>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <!-- Corto de transición entre rondas -->
+  <div id="corto" class="corto" hidden>
+    <div class="corto-fondo" aria-hidden="true"></div>
+    <div class="corto-contenido">
+      <div id="corto-titulo" class="corto-titulo" role="img" aria-label="Trivia Mega Crack"></div>
+      <div class="corto-monedas" aria-hidden="true">
+        <span class="moneda-giro"></span><span class="moneda-giro"></span><span class="moneda-giro"></span><span class="moneda-giro"></span><span class="moneda-giro"></span>
+      </div>
+      <div id="corto-calavera" class="corto-calavera"></div>
+      <p id="corto-top" class="corto-top" hidden></p>
+      <p id="corto-ronda" class="corto-ronda"></p>
+      <p id="corto-quedan" class="corto-quedan"></p>
+      <p class="mensaje-pista">Toca para saltar</p>
+    </div>
+  </div>
+
+  <script src="app.js?v=4"></script>
 </body>
 </html>

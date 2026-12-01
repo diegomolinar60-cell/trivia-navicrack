@@ -87,6 +87,19 @@ const sonidos = {
   empezar() { [262, 330, 392, 523, 659].forEach((f, i) => tono(f, i * 0.07, 0.09)); },
   empate()  { tono(140, 0, 0.18, "sawtooth", 0.1); tono(140, 0.24, 0.25, "sawtooth", 0.1); },
   fuera()   { tono(700, 0, 0.7, "square", 0.12, 80); },
+  corto() {
+    const notas = [[392, 0.1], [523, 0.1], [659, 0.1], [784, 0.1], [659, 0.1], [784, 0.1], [1047, 0.4]];
+    let t = 0;
+    notas.forEach(([f, d]) => { tono(f, t, d, "square", 0.09); t += d + 0.01; });
+  },
+  cortoJefe() {
+    [[220, 0.18], [208, 0.18], [196, 0.18], [175, 0.5]].reduce((t, [f, d]) => {
+      tono(f, t, d, "sawtooth", 0.1);
+      tono(f / 2, t, d, "square", 0.08);
+      return t + d + 0.02;
+    }, 0);
+    tono(900, 0.9, 0.5, "square", 0.06, 60);
+  },
   ganador() {
     const notas = [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.3], [784, 0.12], [1047, 0.6]];
     let t = 0;
@@ -99,6 +112,7 @@ const sonidos = {
 const CLAVE_MUSICA = "rivalMasDebilMusica";
 let musicaActiva = localStorage.getItem(CLAVE_MUSICA) !== "no";
 let hayInteraccion = false; // el navegador solo deja sonar tras el primer toque
+let cortoVisible = false;   // durante el corto de transición la música calla
 
 // Notas en número MIDI (60 = Do central); 0 = silencio. Cada paso es una corchea.
 const PISTAS = {
@@ -117,6 +131,19 @@ const PISTAS = {
     tempo: 100,
     melodia: [69, 0, 0, 72, 0, 71, 0, 0, 68, 0, 0, 71, 0, 69, 0, 0],
     bajo:    [45, 45, 45, 45, 45, 45, 45, 45, 40, 40, 40, 40, 40, 40, 40, 40]
+  },
+  // Rondas jefe (top 10, 5, 3 y 2): épica, rápida y en menor.
+  jefe: {
+    tempo: 152,
+    tambor: true,
+    melodia: [
+      69, 0, 69, 72, 0, 71, 69, 0, 68, 0, 68, 71, 0, 69, 68, 0,
+      65, 0, 65, 69, 0, 67, 65, 0, 64, 0, 68, 71, 76, 0, 75, 0
+    ],
+    bajo: [
+      45, 57, 45, 57, 45, 57, 45, 57, 44, 56, 44, 56, 44, 56, 44, 56,
+      41, 53, 41, 53, 41, 53, 41, 53, 40, 52, 40, 52, 40, 52, 40, 52
+    ]
   },
   ganador: {
     tempo: 156,
@@ -150,9 +177,11 @@ function programarMusica() {
   const corchea = 60 / pista.tempo / 2;
   while (musica.siguiente < audio.currentTime + 0.2) {
     const i = musica.paso % pista.melodia.length;
-    if (pista.melodia[i]) notaMusica(pista.melodia[i], musica.siguiente, corchea * 0.9, "square", 0.035);
+    if (pista.melodia[i]) notaMusica(pista.melodia[i], musica.siguiente, corchea * 0.9, "square", 0.06);
     const b = pista.bajo[i % pista.bajo.length];
-    if (b) notaMusica(b, musica.siguiente, corchea * 0.95, "triangle", 0.08);
+    if (b) notaMusica(b, musica.siguiente, corchea * 0.95, "triangle", 0.14);
+    // Golpe de tambor (pitido grave corto) en cada tiempo, solo en las pistas que lo llevan.
+    if (pista.tambor && i % 2 === 0) notaMusica(i % 8 === 0 ? 36 : 31, musica.siguiente, 0.06, "square", 0.05);
     musica.siguiente += corchea;
     musica.paso++;
   }
@@ -171,12 +200,19 @@ function pararMusica() {
   musica.pista = null;
 }
 
-function actualizarMusica() {
-  const deseada = !musicaActiva || !hayInteraccion ? null
+function actualizarMusica(forzar = false) {
+  const deseada = !musicaActiva || !hayInteraccion || cortoVisible ? null
+    : esRondaJefe() ? "jefe"
     : estado.pantalla === "votacion" ? "votacion"
     : estado.pantalla === "ganador" ? "ganador"
     : "ronda";
-  if (deseada === musica.pista) return;
+  if (deseada === musica.pista) {
+    // Si el audio estaba bloqueado, volver a encajar el ritmo con el reloj actual.
+    if (forzar && musica.pista && audio) {
+      musica.siguiente = Math.max(musica.siguiente, audio.currentTime + 0.05);
+    }
+    return;
+  }
   if (musica.pista) pararMusica();
   if (!deseada) return;
   try {
@@ -194,12 +230,31 @@ function actualizarMusica() {
   }
 }
 
-// Arrancar la música con el primer toque en la página.
-document.addEventListener("pointerdown", () => {
-  if (hayInteraccion) return;
+// Desbloquear el audio con un toque. En iPhone hace falta en un "touchend" o "click",
+// y además se pide que suene aunque el móvil esté en modo silencio.
+function desbloquearAudio() {
+  if (hayInteraccion && audio && audio.state === "running") return;
   hayInteraccion = true;
-  actualizarMusica();
-}, { capture: true });
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    obtenerAudio();
+    const vacio = audio.createBuffer(1, 1, 22050);
+    const fuente = audio.createBufferSource();
+    fuente.buffer = vacio;
+    fuente.connect(audio.destination);
+    fuente.start(0);
+  } catch (e) {
+    // Sin audio si el navegador no lo permite.
+  }
+  if (audio && audio.state !== "running") {
+    audio.resume().then(() => actualizarMusica(true)).catch(() => {});
+  }
+  actualizarMusica(true);
+}
+
+["pointerdown", "touchend", "click", "keydown"].forEach((evento) => {
+  document.addEventListener(evento, desbloquearAudio, { capture: true });
+});
 
 // ---------- Elementos de la página ----------
 
@@ -345,6 +400,7 @@ function dibujar() {
   zonaPartida.hidden = estado.pantalla === "config";
   $("btn-sonido").textContent = sonidoActivo ? "🔊" : "🔇";
   $("btn-musica").classList.toggle("apagado", !musicaActiva);
+  dibujarJefe();
   actualizarMusica();
 
   if (estado.pantalla === "config") dibujarConfig();
@@ -516,8 +572,8 @@ function empezarJuego() {
   empezarTurnosDeRonda();
   estado.pantalla = "ronda";
   guardarEstado();
-  sonidos.empezar();
   dibujar();
+  mostrarCorto();
 }
 
 function siguienteTurno() {
@@ -596,6 +652,88 @@ function eliminarMasVotado() {
 function cerrarMensajeFuera() {
   mensajeFuera.hidden = true;
   if (estado.pantalla === "ganador") sonidos.ganador();
+  else mostrarCorto();
+}
+
+// ---------- Rondas jefe (Calavera Crack) ----------
+
+const RONDAS_JEFE = {
+  10: { top: "¡TOP 10!", frase: "LA CALAVERA CRACK DESPIERTA" },
+  5:  { top: "¡TOP 5!",  frase: "EL CASTILLO EMPIEZA A ARDER" },
+  3:  { top: "¡TOP 3!",  frase: "NADIE SALE VIVO DE AQUÍ" },
+  2:  { top: "¡GRAN FINAL!", frase: "CARA A CARA CON LA CALAVERA" }
+};
+
+function esRondaJefe() {
+  return (estado.pantalla === "ronda" || estado.pantalla === "votacion")
+    && Boolean(RONDAS_JEFE[estado.activos.length]);
+}
+
+// Calavera Crack: villano original en pixel art (calavera con corona).
+const CALAVERA_SVG =
+  '<svg class="calavera" viewBox="0 0 14 13" shape-rendering="crispEdges" aria-hidden="true">' +
+  '<rect x="3" y="0" width="1" height="1" fill="#ffc21a"/><rect x="6" y="0" width="2" height="1" fill="#ffc21a"/>' +
+  '<rect x="10" y="0" width="1" height="1" fill="#ffc21a"/><rect x="3" y="1" width="8" height="2" fill="#ffc21a"/>' +
+  '<rect x="6" y="1" width="2" height="1" fill="#e8372c"/><rect x="4" y="2" width="1" height="1" fill="#2fb34a"/>' +
+  '<rect x="9" y="2" width="1" height="1" fill="#2fb34a"/>' +
+  '<rect x="3" y="3" width="8" height="1" fill="#f4f0e6"/><rect x="2" y="4" width="10" height="5" fill="#f4f0e6"/>' +
+  '<rect x="3" y="9" width="8" height="1" fill="#f4f0e6"/>' +
+  '<rect x="4" y="5" width="2" height="2" fill="#111"/><rect x="8" y="5" width="2" height="2" fill="#111"/>' +
+  '<rect x="5" y="6" width="1" height="1" fill="#ff3b2f"/><rect x="8" y="6" width="1" height="1" fill="#ff3b2f"/>' +
+  '<rect x="6" y="7" width="2" height="1" fill="#111"/>' +
+  '<rect x="4" y="9" width="1" height="1" fill="#111"/><rect x="6" y="9" width="1" height="1" fill="#111"/>' +
+  '<rect x="8" y="9" width="1" height="1" fill="#111"/>' +
+  '<g class="calavera-mandibula"><rect x="3" y="10" width="8" height="1" fill="#f4f0e6"/>' +
+  '<rect x="4" y="11" width="6" height="1" fill="#f4f0e6"/><rect x="5" y="10" width="1" height="1" fill="#111"/>' +
+  '<rect x="7" y="10" width="1" height="1" fill="#111"/><rect x="9" y="10" width="1" height="1" fill="#111"/></g>' +
+  '</svg>';
+
+function dibujarJefe() {
+  const jefe = esRondaJefe() ? RONDAS_JEFE[estado.activos.length] : null;
+  document.body.classList.toggle("modo-jefe", Boolean(jefe));
+  const banner = $("banner-jefe");
+  banner.hidden = !jefe;
+  if (jefe) {
+    if (!banner.querySelector(".calavera")) banner.insertAdjacentHTML("afterbegin", CALAVERA_SVG);
+    $("banner-jefe-top").textContent = jefe.top;
+    $("banner-jefe-frase").textContent = jefe.frase;
+  }
+}
+
+// ---------- Corto de transición entre rondas ----------
+
+let temporizadorCorto = null;
+
+function mostrarCorto() {
+  const corto = $("corto");
+  const jefe = RONDAS_JEFE[estado.activos.length];
+
+  $("corto-ronda").textContent = "RONDA " + estado.ronda;
+  $("corto-quedan").textContent = "QUEDAN " + estado.activos.length + " JUGADORES";
+  $("corto-top").textContent = jefe ? jefe.top : "";
+  $("corto-top").hidden = !jefe;
+  $("corto-calavera").innerHTML = jefe ? CALAVERA_SVG : "";
+  corto.classList.toggle("corto-jefe", Boolean(jefe));
+
+  // Reiniciar las animaciones cada vez que aparece.
+  corto.classList.remove("activo");
+  corto.hidden = false;
+  void corto.offsetWidth;
+  corto.classList.add("activo");
+
+  cortoVisible = true;
+  actualizarMusica();
+  if (jefe) sonidos.cortoJefe(); else sonidos.corto();
+
+  clearTimeout(temporizadorCorto);
+  temporizadorCorto = setTimeout(cerrarCorto, 4000);
+}
+
+function cerrarCorto() {
+  clearTimeout(temporizadorCorto);
+  $("corto").hidden = true;
+  cortoVisible = false;
+  actualizarMusica();
 }
 
 function deshacerEliminacion() {
@@ -652,5 +790,20 @@ $("btn-reiniciar").addEventListener("click", reiniciarJuego);
 $("btn-sonido").addEventListener("click", cambiarSonido);
 $("btn-musica").addEventListener("click", cambiarMusica);
 mensajeFuera.addEventListener("click", cerrarMensajeFuera);
+$("corto").addEventListener("click", cerrarCorto);
+
+// Letras de "TRIVIA MEGA CRACK" del corto, cada una con su color y su retraso de salto.
+["TRIVIA", "MEGA CRACK"].forEach((linea, l) => {
+  const p = document.createElement("p");
+  p.className = "corto-linea";
+  [...linea].forEach((letra, i) => {
+    const s = document.createElement("span");
+    s.className = "corto-letra color-" + ((i + l) % 4);
+    s.textContent = letra === " " ? " " : letra;
+    s.style.animationDelay = (l * 0.35 + i * 0.06) + "s";
+    p.append(s);
+  });
+  $("corto-titulo").append(p);
+});
 
 dibujar();
