@@ -1,0 +1,677 @@
+/* Trivia Navicrack — Fase 2: estilo retro de plataformas 8 bits (original) */
+
+@font-face {
+  font-family: "PressStart";
+  src: url("fuentes/PressStart2P-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --cielo: #6f9cff;
+  --cielo-claro: #9cc0ff;
+  --oro: #ffc21a;
+  --oro-oscuro: #c97a00;
+  --ladrillo: #b5541d;
+  --ladrillo-oscuro: #6e2a08;
+  --verde: #2fb34a;
+  --verde-oscuro: #12752b;
+  --rojo: #e8372c;
+  --rojo-oscuro: #8f1510;
+  --negro: #111;
+  --blanco: #fff;
+  --suelo-alto: 56px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "PressStart", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--negro);
+  background: linear-gradient(var(--cielo) 0%, var(--cielo-claro) 100%) fixed;
+  image-rendering: pixelated;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Decorado de fondo ---------- */
+
+.decorado {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.nube {
+  position: absolute;
+  width: 96px;
+  height: 24px;
+  background: var(--blanco);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #cfe0ff;
+  animation: flotar 40s linear infinite;
+}
+
+.nube::before,
+.nube::after {
+  content: "";
+  position: absolute;
+  background: var(--blanco);
+  border-radius: 50%;
+}
+
+.nube::before { width: 40px; height: 40px; left: 14px; top: -20px; }
+.nube::after  { width: 52px; height: 52px; left: 40px; top: -30px; }
+
+.nube-1 { top: 60px;  left: -120px; animation-duration: 55s; }
+.nube-2 { top: 170px; left: -120px; animation-duration: 75s; animation-delay: -30s; transform: scale(0.7); }
+.nube-3 { top: 300px; left: -120px; animation-duration: 65s; animation-delay: -50s; }
+
+@keyframes flotar {
+  from { translate: 0 0; }
+  to   { translate: calc(100vw + 260px) 0; }
+}
+
+.colina {
+  position: absolute;
+  bottom: var(--suelo-alto);
+  background: var(--verde);
+  border: 4px solid var(--verde-oscuro);
+  border-bottom: none;
+  border-radius: 50% 50% 0 0;
+}
+
+.colina-1 { left: -40px; width: 260px; height: 120px; }
+.colina-2 { right: -60px; width: 200px; height: 80px; background: #45c45d; }
+
+.suelo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--suelo-alto);
+  background-color: var(--ladrillo);
+  border-top: 4px solid var(--negro);
+  background-image:
+    linear-gradient(var(--ladrillo-oscuro) 3px, transparent 3px),
+    linear-gradient(90deg, var(--ladrillo-oscuro) 3px, transparent 3px);
+  background-size: 32px 16px, 32px 32px;
+  background-position: 0 0, 0 0;
+}
+
+/* ---------- Navi: personaje que corre y salta ---------- */
+
+.navi {
+  position: absolute;
+  left: 0;
+  bottom: var(--suelo-alto);
+  width: 48px;
+  height: 60px;
+  animation: correr 18s linear infinite;
+}
+
+.navi-salto {
+  width: 100%;
+  height: 100%;
+  animation: saltar 2.4s ease-in-out infinite;
+}
+
+.navi-sprite {
+  display: block;
+  filter: drop-shadow(2px 0 0 #111) drop-shadow(-2px 0 0 #111) drop-shadow(0 2px 0 #111) drop-shadow(0 -2px 0 #111);
+}
+
+.navi-paso-a { animation: paso 0.3s steps(1) infinite; }
+.navi-paso-b { animation: paso 0.3s steps(1) infinite reverse; }
+
+/* Va de izquierda a derecha y vuelve, girándose en cada extremo */
+@keyframes correr {
+  0%     { transform: translateX(-60px) scaleX(1); }
+  49.9%  { transform: translateX(calc(100vw + 10px)) scaleX(1); }
+  50%    { transform: translateX(calc(100vw + 10px)) scaleX(-1); }
+  99.9%  { transform: translateX(-60px) scaleX(-1); }
+  100%   { transform: translateX(-60px) scaleX(1); }
+}
+
+/* Salto: sube rápido y cae; el resto del tiempo corre por el suelo */
+@keyframes saltar {
+  0%, 55%, 100% { transform: translateY(0); }
+  70%           { transform: translateY(-70px); }
+  85%           { transform: translateY(-10px); }
+}
+
+@keyframes paso {
+  0%   { opacity: 1; }
+  50%  { opacity: 0; }
+}
+
+/* ---------- Contenido ---------- */
+
+.contenido {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 12px calc(var(--suelo-alto) + 32px);
+}
+
+.cabecera {
+  position: relative;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: clamp(22px, 7vw, 40px);
+  line-height: 1.3;
+  color: var(--blanco);
+  letter-spacing: 2px;
+  text-shadow:
+    4px 4px 0 var(--negro),
+    -2px -2px 0 var(--negro),
+    2px -2px 0 var(--negro),
+    -2px 2px 0 var(--negro);
+}
+
+h2 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.btn-sonido {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  line-height: 1;
+  background: var(--blanco);
+  border: 3px solid var(--negro);
+  box-shadow: 3px 3px 0 var(--negro);
+  cursor: pointer;
+}
+
+/* ---------- Paneles ---------- */
+
+.panel {
+  background: #fff7e0;
+  border: 4px solid var(--negro);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
+  padding: 16px 12px;
+  margin-bottom: 20px;
+}
+
+/* ---------- Botones ---------- */
+
+.btn {
+  display: block;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 14px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--negro);
+  background: var(--blanco);
+  border: 3px solid var(--negro);
+  box-shadow: 4px 4px 0 var(--negro);
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--negro);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-principal {
+  background: var(--oro);
+  font-size: 13px;
+  padding: 16px 10px;
+}
+
+.btn-turno {
+  background: var(--verde);
+  color: var(--blanco);
+  text-shadow: 2px 2px 0 var(--negro);
+}
+
+.btn-peligro {
+  background: var(--rojo);
+  color: var(--blanco);
+  text-shadow: 2px 2px 0 var(--negro);
+}
+
+.btn-secundario {
+  font-size: 10px;
+  padding: 10px;
+}
+
+/* ---------- Configuración ---------- */
+
+#lista-nombres {
+  margin: 0 0 8px;
+  padding-left: 3.2em;
+}
+
+#lista-nombres li {
+  margin-bottom: 8px;
+}
+
+#lista-nombres li::marker {
+  font-size: 10px;
+}
+
+.fila-nombre {
+  display: flex;
+  gap: 8px;
+}
+
+.fila-nombre input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px;
+  font-family: inherit;
+  font-size: 16px; /* 16px evita el zoom automático en iPhone */
+  border: 3px solid var(--negro);
+  background: var(--blanco);
+}
+
+.fila-nombre input:focus {
+  outline: 3px solid var(--oro);
+  outline-offset: 0;
+}
+
+.fila-nombre button {
+  flex: none;
+  width: 44px;
+  font-family: inherit;
+  font-size: 14px;
+  background: var(--rojo);
+  color: var(--blanco);
+  border: 3px solid var(--negro);
+  cursor: pointer;
+}
+
+/* ---------- Marcador (estilo videojuego) ---------- */
+
+.marcador {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  color: var(--blanco);
+  background: var(--negro);
+  border: 4px solid var(--blanco);
+  box-shadow: 0 0 0 4px var(--negro);
+  font-size: 12px;
+}
+
+.turno {
+  margin: 0 0 14px;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  background: var(--blanco);
+  border: 4px solid var(--negro);
+}
+
+#turno-nombre {
+  color: var(--rojo);
+}
+
+#turno-quedan {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 9px;
+  opacity: 0.7;
+}
+
+/* Jugador que ya tuvo su turno en esta ronda */
+.caja.caja-jugado {
+  color: #555;
+  background: #b9b2a0;
+  box-shadow:
+    inset 4px 4px 0 #d6d0c0,
+    inset -4px -4px 0 #8a8270,
+    4px 4px 0 rgba(0, 0, 0, 0.4);
+}
+
+.instrucciones {
+  margin: 0 0 14px;
+  padding: 8px;
+  font-size: 10px;
+  text-align: center;
+  color: var(--blanco);
+  text-shadow: 2px 2px 0 var(--negro);
+}
+
+/* ---------- Rejilla de recuadros ---------- */
+
+.rejilla {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+#rejilla-ronda {
+  row-gap: 30px;
+  padding-top: 14px;
+}
+
+.caja {
+  position: relative;
+  min-height: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px;
+  text-align: center;
+  background: var(--oro);
+  border: 4px solid var(--negro);
+  box-shadow:
+    inset 4px 4px 0 #ffe28a,
+    inset -4px -4px 0 var(--oro-oscuro),
+    4px 4px 0 rgba(0, 0, 0, 0.4);
+}
+
+.caja-nombre {
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+/* Jugador con el turno */
+.caja-turno {
+  background: var(--blanco);
+  animation: latido 0.9s steps(2) infinite;
+  z-index: 1;
+}
+
+.caja-turno::after {
+  content: "▼";
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 16px;
+  color: var(--rojo);
+  text-shadow: 2px 2px 0 var(--negro);
+  animation: rebote 0.6s steps(2) infinite;
+}
+
+@keyframes latido {
+  0%   { transform: scale(1); }
+  100% { transform: scale(1.06); }
+}
+
+@keyframes rebote {
+  0%   { translate: -50% 0; }
+  100% { translate: -50% -6px; }
+}
+
+/* Recuadros de votación */
+.caja-voto {
+  padding: 0;
+}
+
+.caja-boton {
+  width: 100%;
+  min-height: 104px;
+  padding: 36px 8px 12px; /* deja sitio arriba al botón −1 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: inherit;
+  color: var(--negro);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.caja-voto:active {
+  transform: translateY(-4px);
+}
+
+.caja-votos {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+}
+
+.moneda {
+  display: inline-block;
+  width: 14px;
+  height: 18px;
+  background: #ffe14d;
+  border: 3px solid var(--oro-oscuro);
+  border-radius: 50%;
+}
+
+.btn-menos {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 36px;
+  height: 28px;
+  padding: 0 4px;
+  font-family: inherit;
+  font-size: 10px;
+  color: var(--blanco);
+  background: var(--negro);
+  border: 2px solid var(--blanco);
+  cursor: pointer;
+}
+
+/* El que va ganando la votación */
+.caja-lider {
+  background: var(--rojo);
+  box-shadow:
+    inset 4px 4px 0 #ff7a70,
+    inset -4px -4px 0 var(--rojo-oscuro),
+    4px 4px 0 rgba(0, 0, 0, 0.4);
+}
+
+.caja-lider .caja-boton {
+  color: var(--blanco);
+  text-shadow: 2px 2px 0 var(--negro);
+}
+
+/* Animación al votar */
+.caja-golpe {
+  animation: golpe 0.18s steps(2);
+}
+
+@keyframes golpe {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(-8px); }
+  100% { transform: translateY(0); }
+}
+
+/* ---------- Avisos ---------- */
+
+.aviso {
+  margin: 16px 0 0;
+  padding: 14px;
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--blanco);
+  background: var(--negro);
+  border: 4px solid var(--blanco);
+  box-shadow: 0 0 0 4px var(--negro);
+}
+
+/* ---------- Eliminados ---------- */
+
+#sin-eliminados {
+  margin: 0;
+  font-size: 10px;
+  text-align: center;
+}
+
+#lista-eliminados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#lista-eliminados li {
+  padding: 6px 8px;
+  font-size: 10px;
+  color: var(--blanco);
+  background: var(--ladrillo);
+  border: 3px solid var(--negro);
+  text-decoration: line-through;
+}
+
+.botones-partida {
+  margin-top: 8px;
+}
+
+/* ---------- Ganador ---------- */
+
+.panel-ganador {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  background: var(--oro);
+}
+
+.panel-ganador h2 {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.subtitulo {
+  margin: 8px 0 0;
+  font-size: 11px;
+}
+
+.ganador {
+  margin: 16px 0 8px;
+  font-size: clamp(24px, 8vw, 44px);
+  line-height: 1.3;
+  color: var(--blanco);
+  text-shadow: 4px 4px 0 var(--negro);
+  word-break: break-word;
+  animation: latido 0.5s steps(2) infinite alternate;
+}
+
+.estrellas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.estrella {
+  position: absolute;
+  top: -20px;
+  font-size: 16px;
+  color: var(--blanco);
+  text-shadow: 2px 2px 0 var(--negro);
+  animation: caer linear infinite;
+}
+
+@keyframes caer {
+  from { transform: translateY(0) rotate(0deg); }
+  to   { transform: translateY(260px) rotate(360deg); }
+}
+
+/* ---------- Mensaje "¡FUERA!" ---------- */
+
+.mensaje-fuera {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.75);
+  cursor: pointer;
+}
+
+.mensaje-caja {
+  max-width: 420px;
+  width: 100%;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--blanco);
+  background: var(--negro);
+  border: 4px solid var(--blanco);
+  box-shadow: 0 0 0 4px var(--negro);
+  animation: aparecer 0.3s steps(3);
+}
+
+.mensaje-titulo {
+  margin: 0;
+  font-size: 28px;
+  color: var(--rojo);
+  text-shadow: 3px 3px 0 var(--blanco);
+}
+
+.mensaje-nombre {
+  margin: 18px 0;
+  font-size: 18px;
+  word-break: break-word;
+}
+
+.mensaje-pista {
+  margin: 0;
+  font-size: 9px;
+  opacity: 0.7;
+}
+
+@keyframes aparecer {
+  from { transform: scale(0.3); }
+  to   { transform: scale(1); }
+}
+
+/* ---------- Pantallas grandes ---------- */
+
+@media (min-width: 700px) {
+  body { font-size: 13px; }
+  .btn-principal { font-size: 15px; }
+  .caja-nombre { font-size: 13px; }
+}
+
+/* ---------- Menos movimiento si el usuario lo pide ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+  }
+}

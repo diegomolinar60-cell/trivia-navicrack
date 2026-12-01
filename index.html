@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trivia Navicrack</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Decorado de fondo (solo visual) -->
+  <div class="decorado" aria-hidden="true">
+    <div class="nube nube-1"></div>
+    <div class="nube nube-2"></div>
+    <div class="nube nube-3"></div>
+    <div class="colina colina-1"></div>
+    <div class="colina colina-2"></div>
+    <div class="suelo"></div>
+
+    <!-- Navi: personaje original en pixel art que corre y salta -->
+    <div class="navi">
+      <div class="navi-salto">
+        <svg class="navi-sprite" viewBox="0 0 12 15" width="48" height="60" shape-rendering="crispEdges">
+          <!-- gorra naranja al revés (visera hacia atrás) -->
+          <rect x="3" y="0" width="5" height="1" fill="#ff8a00"/>
+          <rect x="2" y="1" width="7" height="1" fill="#ff8a00"/>
+          <rect x="0" y="2" width="3" height="1" fill="#c25e00"/>
+          <rect x="3" y="2" width="6" height="1" fill="#ff8a00"/>
+          <!-- cara y pelo -->
+          <rect x="3" y="3" width="2" height="1" fill="#3b2314"/>
+          <rect x="5" y="3" width="5" height="1" fill="#f1c27d"/>
+          <rect x="3" y="4" width="1" height="2" fill="#3b2314"/>
+          <rect x="4" y="4" width="6" height="2" fill="#f1c27d"/>
+          <rect x="7" y="4" width="1" height="1" fill="#111"/>
+          <rect x="7" y="5" width="2" height="1" fill="#d9a05b"/>
+          <rect x="5" y="6" width="4" height="1" fill="#f1c27d"/>
+          <!-- camiseta morada y brazos -->
+          <rect x="3" y="7" width="6" height="4" fill="#7b3fe4"/>
+          <rect x="5" y="8" width="2" height="2" fill="#ffd23f"/>
+          <rect x="2" y="8" width="1" height="2" fill="#f1c27d"/>
+          <rect x="9" y="8" width="1" height="2" fill="#f1c27d"/>
+          <!-- pantalón -->
+          <rect x="3" y="11" width="6" height="1" fill="#2b4c9b"/>
+          <!-- piernas, fotograma A (abiertas) -->
+          <g class="navi-paso-a">
+            <rect x="3" y="12" width="2" height="2" fill="#2b4c9b"/>
+            <rect x="7" y="12" width="2" height="2" fill="#2b4c9b"/>
+            <rect x="2" y="14" width="3" height="1" fill="#fff"/>
+            <rect x="7" y="14" width="3" height="1" fill="#fff"/>
+          </g>
+          <!-- piernas, fotograma B (juntas) -->
+          <g class="navi-paso-b">
+            <rect x="4" y="12" width="4" height="2" fill="#2b4c9b"/>
+            <rect x="4" y="14" width="5" height="1" fill="#fff"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <main class="contenido">
+    <header class="cabecera">
+      <h1>TRIVIA<br>NAVICRACK</h1>
+      <button type="button" id="btn-sonido" class="btn-sonido" aria-label="Activar o quitar sonido">🔊</button>
+    </header>
+
+    <!-- Pantalla 1: Configuración -->
+    <section id="pantalla-config" class="panel" hidden>
+      <h2>JUGADORES</h2>
+      <ol id="lista-nombres"></ol>
+      <button type="button" id="btn-anadir" class="btn">+ AÑADIR JUGADOR</button>
+      <p id="aviso-config" class="aviso" hidden></p>
+      <button type="button" id="btn-empezar" class="btn btn-principal">▶ EMPEZAR JUEGO</button>
+    </section>
+
+    <!-- Pantalla 2: Ronda en juego -->
+    <section id="pantalla-ronda" hidden>
+      <div class="marcador">
+        <span id="ronda-numero">RONDA 1</span>
+        <span id="ronda-jugadores">JUGADORES: 0</span>
+      </div>
+      <p class="turno">TURNO: <span id="turno-nombre">—</span><br><small id="turno-quedan"></small></p>
+      <ul id="rejilla-ronda" class="rejilla"></ul>
+      <button type="button" id="btn-siguiente" class="btn btn-turno btn-principal">SIGUIENTE TURNO ▶</button>
+      <button type="button" id="btn-votar" class="btn btn-principal">TERMINAR RONDA → VOTAR</button>
+    </section>
+
+    <!-- Pantalla 3: Votación -->
+    <section id="pantalla-votacion" hidden>
+      <div class="marcador">
+        <span id="votacion-numero">VOTACION · RONDA 1</span>
+        <span id="votacion-total">VOTOS: 0</span>
+      </div>
+      <p class="instrucciones">Toca el recuadro para sumar un voto. Usa "−1" para corregir.</p>
+      <ul id="rejilla-votos" class="rejilla"></ul>
+      <p id="aviso-votacion" class="aviso" hidden></p>
+      <button type="button" id="btn-eliminar" class="btn btn-peligro btn-principal">ELIMINAR AL MÁS VOTADO</button>
+      <button type="button" id="btn-volver" class="btn btn-secundario">← VOLVER A LA RONDA</button>
+    </section>
+
+    <!-- Pantalla 4: Ganador -->
+    <section id="pantalla-ganador" class="panel panel-ganador" hidden>
+      <h2>¡NIVEL COMPLETADO!</h2>
+      <p class="subtitulo">GANADOR</p>
+      <p id="nombre-ganador" class="ganador"></p>
+      <div id="estrellas" class="estrellas" aria-hidden="true"></div>
+    </section>
+
+    <!-- Común a ronda, votación y ganador -->
+    <section id="zona-partida" class="panel" hidden>
+      <h2>ELIMINADOS</h2>
+      <p id="sin-eliminados">Todavía no hay eliminados.</p>
+      <ul id="lista-eliminados"></ul>
+      <div class="botones-partida">
+        <button type="button" id="btn-deshacer" class="btn btn-secundario">DESHACER ULTIMA ELIMINACION</button>
+        <button type="button" id="btn-reiniciar" class="btn btn-secundario">REINICIAR JUEGO</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mensaje "¡FUERA!" que aparece al eliminar -->
+  <div id="mensaje-fuera" class="mensaje-fuera" hidden>
+    <div class="mensaje-caja">
+      <p class="mensaje-titulo">¡FUERA!</p>
+      <p id="mensaje-nombre" class="mensaje-nombre"></p>
+      <p class="mensaje-pista">Toca para continuar</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
