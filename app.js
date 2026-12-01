@@ -123,21 +123,60 @@ let batallaEnCurso = false; // durante la batalla final suena la épica 3
 
 // Notas en número MIDI (60 = Do central); 0 = silencio. Cada paso es una corchea.
 const PISTAS = {
+  // Rondas normales: "Jingle Bells" (villancico tradicional, dominio público) en estilo plataformas 8 bits.
   ronda: {
-    tempo: 138,
+    tempo: 150,
+    staccato: 0.55,
+    cascabel: true,
     melodia: [
-      72, 0, 76, 79, 77, 76, 74, 0, 71, 0, 74, 77, 76, 74, 72, 0,
-      69, 72, 76, 0, 74, 72, 71, 72, 74, 0, 79, 0, 77, 76, 74, 0
+      76, 0, 76, 0, 76, 0, 0, 0, 76, 0, 76, 0, 76, 0, 0, 0,
+      76, 0, 79, 0, 72, 0, 0, 74, 76, 0, 0, 0, 0, 0, 0, 0,
+      77, 0, 77, 0, 77, 0, 0, 77, 77, 0, 76, 0, 76, 0, 76, 76,
+      76, 0, 74, 0, 74, 0, 76, 0, 74, 0, 0, 0, 79, 0, 0, 0,
+      76, 0, 76, 0, 76, 0, 0, 0, 76, 0, 76, 0, 76, 0, 0, 0,
+      76, 0, 79, 0, 72, 0, 0, 74, 76, 0, 0, 0, 0, 0, 0, 0,
+      77, 0, 77, 0, 77, 0, 0, 77, 77, 0, 76, 0, 76, 0, 76, 76,
+      79, 0, 79, 0, 77, 0, 74, 0, 72, 0, 0, 0, 84, 0, 0, 0
+    ],
+    armonia: [
+      72, 0, 72, 0, 72, 0, 0, 0, 72, 0, 72, 0, 72, 0, 0, 0,
+      72, 0, 75, 0, 68, 0, 0, 70, 72, 0, 0, 0, 0, 0, 0, 0,
+      73, 0, 73, 0, 73, 0, 0, 73, 73, 0, 72, 0, 72, 0, 72, 72,
+      72, 0, 70, 0, 70, 0, 72, 0, 70, 0, 0, 0, 75, 0, 0, 0,
+      72, 0, 72, 0, 72, 0, 0, 0, 72, 0, 72, 0, 72, 0, 0, 0,
+      72, 0, 75, 0, 68, 0, 0, 70, 72, 0, 0, 0, 0, 0, 0, 0,
+      73, 0, 73, 0, 73, 0, 0, 73, 73, 0, 72, 0, 72, 0, 72, 72,
+      75, 0, 75, 0, 73, 0, 70, 0, 68, 0, 0, 0, 80, 0, 0, 0
     ],
     bajo: [
-      48, 0, 55, 0, 48, 0, 55, 0, 43, 0, 50, 0, 43, 0, 50, 0,
-      45, 0, 52, 0, 45, 0, 52, 0, 41, 0, 48, 0, 43, 0, 50, 0
+      48, 0, 55, 0, 48, 0, 55, 0, 48, 0, 55, 0, 48, 0, 55, 0,
+      48, 0, 55, 0, 48, 0, 55, 0, 48, 0, 55, 0, 48, 0, 55, 0,
+      41, 0, 48, 0, 41, 0, 48, 0, 48, 0, 55, 0, 48, 0, 55, 0,
+      50, 0, 57, 0, 50, 0, 57, 0, 43, 0, 50, 0, 43, 0, 50, 0,
+      48, 0, 55, 0, 48, 0, 55, 0, 48, 0, 55, 0, 48, 0, 55, 0,
+      48, 0, 55, 0, 48, 0, 55, 0, 48, 0, 55, 0, 48, 0, 55, 0,
+      41, 0, 48, 0, 41, 0, 48, 0, 48, 0, 55, 0, 48, 0, 55, 0,
+      43, 0, 50, 0, 43, 0, 50, 0, 48, 0, 55, 0, 48, 0, 55, 0
     ]
   },
+  // Votación normal: "God Rest Ye Merry Gentlemen" (tradicional), en menor para dar tensión.
   votacion: {
-    tempo: 100,
-    melodia: [69, 0, 0, 72, 0, 71, 0, 0, 68, 0, 0, 71, 0, 69, 0, 0],
-    bajo:    [45, 45, 45, 45, 45, 45, 45, 45, 40, 40, 40, 40, 40, 40, 40, 40]
+    tempo: 116,
+    staccato: 0.8,
+    cascabel: true,
+    melodia: [
+      64, 0, 64, 0, 71, 0, 71, 0, 69, 0, 67, 0, 66, 0, 64, 0,
+      62, 0, 64, 0, 66, 0, 67, 0, 69, 0, 71, 0, 0, 0, 0, 0,
+      64, 0, 64, 0, 71, 0, 71, 0, 69, 0, 67, 0, 66, 0, 64, 0,
+      62, 0, 64, 0, 66, 0, 67, 0, 69, 0, 71, 0, 0, 0, 0, 0,
+      71, 0, 72, 0, 69, 0, 71, 0, 72, 0, 74, 0, 76, 0, 71, 0,
+      69, 0, 67, 0, 64, 0, 66, 0, 67, 0, 0, 0, 0, 0, 0, 0,
+      66, 0, 64, 0, 67, 0, 0, 66, 67, 0, 69, 0, 71, 0, 72, 0,
+      71, 0, 69, 0, 67, 0, 66, 0, 64, 0, 0, 0, 0, 0, 0, 0
+    ],
+    bajo: [
+      40, 0, 47, 0, 40, 0, 47, 0, 38, 0, 45, 0, 35, 0, 47, 0
+    ]
   },
   // Top 10 a top 6: épica (nivel 1).
   epica1: {
@@ -186,10 +225,29 @@ const PISTAS = {
       60, 64, 67, 72, 60, 64, 67, 72, 62, 66, 69, 74, 62, 66, 69, 74
     ]
   },
+  // Ganador: "We Wish You a Merry Christmas" (tradicional), en 3/4 y con cascabeles.
   ganador: {
-    tempo: 156,
-    melodia: [72, 76, 79, 84, 0, 79, 84, 0, 77, 81, 84, 89, 0, 84, 86, 0],
-    bajo:    [48, 0, 48, 0, 48, 0, 48, 0, 53, 0, 53, 0, 55, 0, 55, 0]
+    tempo: 172,
+    staccato: 0.6,
+    cascabel: true,
+    melodia: [
+      67, 0, 72, 0, 72, 74, 72, 71, 69, 0, 69, 0, 69, 0, 74, 0,
+      74, 76, 74, 72, 71, 0, 67, 0, 67, 0, 76, 0, 76, 77, 76, 74,
+      72, 0, 69, 0, 67, 67, 69, 0, 74, 0, 71, 0, 72, 0, 0, 0,
+      0, 0
+    ],
+    armonia: [
+      62, 0, 67, 0, 67, 69, 67, 66, 64, 0, 64, 0, 64, 0, 69, 0,
+      69, 71, 69, 67, 66, 0, 62, 0, 62, 0, 71, 0, 71, 72, 71, 69,
+      67, 0, 64, 0, 62, 62, 64, 0, 69, 0, 66, 0, 67, 0, 0, 0,
+      0, 0
+    ],
+    bajo: [
+      0, 0, 48, 0, 55, 0, 55, 0, 41, 0, 48, 0, 48, 0, 50, 0,
+      57, 0, 57, 0, 43, 0, 50, 0, 50, 0, 40, 0, 47, 0, 47, 0,
+      41, 0, 48, 0, 48, 0, 43, 0, 50, 0, 50, 0, 48, 0, 55, 0,
+      55, 0
+    ]
   }
 };
 
@@ -213,7 +271,7 @@ function notaMusica(n, t, duracion, tipo, volumen) {
 
 let bufferRuido = null;
 
-function cajaRuido(t) {
+function cajaRuido(t, volumen = 0.06, agudo = false) {
   if (!bufferRuido) {
     bufferRuido = audio.createBuffer(1, audio.sampleRate * 0.1, audio.sampleRate);
     const datos = bufferRuido.getChannelData(0);
@@ -222,11 +280,24 @@ function cajaRuido(t) {
   const fuente = audio.createBufferSource();
   const gan = audio.createGain();
   fuente.buffer = bufferRuido;
-  gan.gain.setValueAtTime(0.06, t);
-  gan.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-  fuente.connect(gan).connect(musica.salida);
+  gan.gain.setValueAtTime(volumen, t);
+  gan.gain.exponentialRampToValueAtTime(0.001, t + (agudo ? 0.05 : 0.08));
+  if (agudo) {
+    // Filtro agudo: suena a cascabel en vez de a tambor
+    const filtro = audio.createBiquadFilter();
+    filtro.type = "highpass";
+    filtro.frequency.value = 7000;
+    fuente.connect(filtro).connect(gan).connect(musica.salida);
+  } else {
+    fuente.connect(gan).connect(musica.salida);
+  }
   fuente.start(t);
   fuente.stop(t + 0.1);
+}
+
+
+function cascabel(t, volumen) {
+  cajaRuido(t, volumen, true);
 }
 
 // Programa las notas que tocan en los próximos 0,2 s.
@@ -236,7 +307,11 @@ function programarMusica() {
   const corchea = 60 / pista.tempo / 2;
   while (musica.siguiente < audio.currentTime + 0.2) {
     const i = musica.paso % pista.melodia.length;
-    if (pista.melodia[i]) notaMusica(pista.melodia[i], musica.siguiente, corchea * 0.9, "square", 0.06);
+    const largo = pista.staccato || 0.9;
+    if (pista.melodia[i]) notaMusica(pista.melodia[i], musica.siguiente, corchea * largo, "square", 0.06);
+    if (pista.armonia && pista.armonia[i]) notaMusica(pista.armonia[i], musica.siguiente, corchea * largo, "square", 0.025);
+    // Cascabeles navideños en cada tiempo
+    if (pista.cascabel && i % 2 === 0) cascabel(musica.siguiente, i % 4 === 0 ? 0.035 : 0.02);
     const b = pista.bajo[i % pista.bajo.length];
     if (b) notaMusica(b, musica.siguiente, corchea * 0.95, "triangle", 0.14);
     if (pista.arpegio) notaMusica(pista.arpegio[i % pista.arpegio.length] + 12, musica.siguiente, corchea * 0.5, "square", 0.025);
