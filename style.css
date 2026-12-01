@@ -2760,3 +2760,37 @@ body.modo-final .rayo { display: block; animation: relampago 5s infinite; }
 .fila-portada .btn-secundario { font-size: 12px; }
 #pantalla-config .fila-portada { flex: none; }
 #pantalla-config .fila-portada .btn { flex: 1 1 0; min-width: 0; margin-top: 10px; }
+
+/* Aviso de versión nueva */
+.aviso-actualizar {
+  position: fixed;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  color: #fff;
+  background: #111;
+  border: 4px solid var(--oro);
+  box-shadow: 0 0 0 4px #111, 0 0 24px var(--oro);
+  font-size: 12px;
+  white-space: nowrap;
+  animation: latido 0.9s steps(2) infinite alternate;
+}
+.aviso-actualizar .btn {
+  width: auto;
+  margin: 0;
+  padding: 10px 16px;
+}
+.aviso-actualizar {
+  left: 0;
+  right: 0;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  margin: 0 auto;
+  transform: none;
+  white-space: normal;
+}

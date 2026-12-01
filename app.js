@@ -1531,10 +1531,41 @@ function cambiarMusica() {
   dibujar();
 }
 
+// ---------- Actualización automática ----------
+// Cada vez que se publica una versión nueva se sube el número aquí y en version.json.
+// La web revisa cada minuto (y al volver a la pestaña) y, si hay una nueva, muestra el botón ACTUALIZAR.
+const VERSION_APP = 19;
+
+async function buscarActualizacion() {
+  try {
+    const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const { version } = await r.json();
+    if (version > VERSION_APP) {
+      const aviso = $("aviso-actualizar");
+      aviso.dataset.version = version;
+      aviso.hidden = false;
+    }
+  } catch (e) {
+    // Sin internet o abierto como archivo: no pasa nada.
+  }
+}
+
+function actualizarAhora() {
+  const version = $("aviso-actualizar").dataset.version || Date.now();
+  // La partida está guardada, así que recargar no la pierde.
+  location.replace(location.pathname + "?v=" + version);
+}
+
+setInterval(buscarActualizacion, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) buscarActualizacion(); });
+buscarActualizacion();
+
 // ---------- Botones ----------
 
 $("btn-anadir").addEventListener("click", anadirJugador);
 $("btn-restaurar").addEventListener("click", restaurarJugadores);
+$("btn-actualizar").addEventListener("click", actualizarAhora);
 $("btn-empezar").addEventListener("click", empezarJuego);
 $("btn-siguiente").addEventListener("click", siguienteTurno);
 $("btn-votar").addEventListener("click", irAVotacion);
