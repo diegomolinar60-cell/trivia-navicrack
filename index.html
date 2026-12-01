@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trivia Navicrack</title>
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <!-- Decorado de fondo (solo visual) -->
@@ -15,6 +15,19 @@
     <div class="colina colina-1"></div>
     <div class="colina colina-2"></div>
     <div class="suelo"></div>
+
+    <!-- Escenario de cada mundo (montañas de hielo, planetas, palmeras, mansión, ciudad, castillo) -->
+    <div class="escena">
+      <span class="esc esc-1"></span>
+      <span class="esc esc-2"></span>
+      <span class="esc esc-3"></span>
+      <span class="esc esc-4"></span>
+      <span class="esc esc-5"></span>
+    </div>
+    <!-- Personaje del mundo (se rellena desde app.js) -->
+    <div id="personaje-mundo" class="personaje-mundo"></div>
+    <!-- Rayos de la gran final -->
+    <div class="rayo"></div>
 
     <!-- Partículas de los mundos (copos, estrellas, hojas, fantasmas, neones) -->
     <div class="particulas"></div>
@@ -71,9 +84,9 @@
   <main class="contenido">
     <header class="cabecera">
       <h1>TRIVIA <br class="solo-movil">NAVICRACK</h1>
-      <button type="button" id="btn-pantalla" class="btn-sonido btn-pantalla" aria-label="Pantalla completa">⛶</button>
-      <button type="button" id="btn-musica" class="btn-sonido btn-musica" aria-label="Activar o quitar música">🎵</button>
-      <button type="button" id="btn-sonido" class="btn-sonido" aria-label="Activar o quitar sonido">🔊</button>
+      <button type="button" id="btn-pantalla" class="btn-sonido btn-pantalla" aria-label="Pantalla completa"></button>
+      <button type="button" id="btn-musica" class="btn-sonido btn-musica" aria-label="Activar o quitar música"></button>
+      <button type="button" id="btn-sonido" class="btn-sonido" aria-label="Activar o quitar sonido"></button>
     </header>
 
     <div class="escenario">
@@ -83,7 +96,7 @@
       <div class="banner-jefe-texto">
         <p id="banner-jefe-top" class="banner-jefe-top"></p>
         <p id="banner-jefe-frase" class="banner-jefe-frase"></p>
-        <button type="button" id="btn-salir-vista" class="btn btn-secundario" hidden>✕ SALIR DE LA VISTA PREVIA</button>
+        <button type="button" id="btn-salir-vista" class="btn btn-secundario" hidden>SALIR DE LA VISTA PREVIA</button>
       </div>
     </div>
 
@@ -93,7 +106,7 @@
       <ol id="lista-nombres"></ol>
       <button type="button" id="btn-anadir" class="btn">+ AÑADIR JUGADOR</button>
       <p id="aviso-config" class="aviso" hidden></p>
-      <button type="button" id="btn-empezar" class="btn btn-principal">▶ EMPEZAR JUEGO</button>
+      <button type="button" id="btn-empezar" class="btn btn-principal">EMPEZAR JUEGO</button>
     </section>
 
     <!-- Pantalla 2: Ronda en juego -->
@@ -105,8 +118,8 @@
       <p class="turno">TURNO: <span id="turno-nombre">—</span><span id="turno-frase" class="turno-frase" hidden></span><small id="turno-quedan"></small></p>
       <ul id="rejilla-ronda" class="rejilla"></ul>
       <div class="fila-botones">
-        <button type="button" id="btn-siguiente" class="btn btn-turno btn-principal">SIGUIENTE TURNO ▶</button>
-        <button type="button" id="btn-votar" class="btn btn-principal">TERMINAR RONDA → VOTAR</button>
+        <button type="button" id="btn-siguiente" class="btn btn-turno btn-principal">SIGUIENTE TURNO</button>
+        <button type="button" id="btn-votar" class="btn btn-principal">TERMINAR RONDA Y VOTAR</button>
       </div>
     </section>
 
@@ -120,7 +133,7 @@
       <ul id="rejilla-votos" class="rejilla"></ul>
       <p id="aviso-votacion" class="aviso" hidden></p>
       <div class="fila-botones">
-        <button type="button" id="btn-volver" class="btn btn-secundario">← VOLVER A LA RONDA</button>
+        <button type="button" id="btn-volver" class="btn btn-secundario">VOLVER A LA RONDA</button>
         <button type="button" id="btn-eliminar" class="btn btn-peligro btn-principal">ELIMINAR AL MÁS VOTADO</button>
       </div>
     </section>
@@ -142,10 +155,10 @@
       <section id="panel-efectos" class="panel" hidden>
         <h2>VER EFECTOS</h2>
         <p class="nota-efectos">Prueba los efectos sin jugar. No cambia la partida.</p>
-        <button type="button" id="btn-ver-corto" class="btn btn-secundario">▶ VER CORTO DE RONDA</button>
-        <button type="button" id="btn-ver-corto-jefe" class="btn btn-secundario">▶ VER CORTO DEL TOP</button>
-        <button type="button" id="btn-ver-ronda-jefe" class="btn btn-secundario">▶ VER TOPS (10 AL FINAL)</button>
-        <p class="nota-efectos">VERSIÓN 11</p>
+        <button type="button" id="btn-ver-corto" class="btn btn-secundario">VER CORTO DE RONDA</button>
+        <button type="button" id="btn-ver-corto-jefe" class="btn btn-secundario">VER CORTO DEL TOP</button>
+        <button type="button" id="btn-ver-ronda-jefe" class="btn btn-secundario">VER TOPS (10 AL FINAL)</button>
+        <p class="nota-efectos">VERSIÓN 12</p>
       </section>
 
       <!-- Común a ronda, votación y ganador -->
@@ -165,33 +178,58 @@
   <div id="batalla-capa" class="batalla-capa" hidden>
       <!-- Batalla final: el ganador contra el 2.º lugar, y se lleva el premio -->
     <div id="batalla" class="batalla" aria-label="Batalla final">
-      <p class="batalla-titulo">¡BATALLA FINAL!</p>
+      <div class="batalla-fondo"></div>
+      <div class="batalla-vs">
+        <span id="batalla-vs-a" class="vs-nombre"></span>
+        <span class="vs-letras">VS</span>
+        <span id="batalla-vs-b" class="vs-nombre"></span>
+      </div>
+      <p class="batalla-titulo">¡PELEA!</p>
+      <p class="batalla-fase2">¡FASE 2!</p>
+      <p id="batalla-super" class="batalla-super"></p>
+      <p class="batalla-victoria">¡VICTORIA!</p>
       <div class="batalla-vida">
         <span id="batalla-vida-nombre"></span>
         <div class="vida-barra"><div class="vida-relleno"></div></div>
-      </div>
-      <div class="batalla-plataforma"></div>
-      <div class="batalla-princesa-caja">
-        <div id="batalla-princesa" class="batalla-princesa"></div>
-        <div class="batalla-barrotes"></div>
-        <p class="batalla-etiqueta">PREMIO</p>
       </div>
       <div class="batalla-villano">
         <div id="batalla-villano-cuerpo" class="batalla-villano-cuerpo"></div>
         <p id="batalla-villano-nombre" class="batalla-etiqueta etiqueta-villano"></p>
       </div>
-      <div class="batalla-proyectil"></div>
+      <div class="batalla-proyectil p1"></div>
+      <div class="batalla-proyectil p2"></div>
+      <div class="batalla-proyectil p3"></div>
+      <div class="batalla-proyectil p4"></div>
+      <div class="meteoro m1"></div>
+      <div class="meteoro m2"></div>
+      <div class="meteoro m3"></div>
+      <div class="meteoro m4"></div>
+      <div class="meteoro m5"></div>
       <div class="batalla-heroe">
         <div id="batalla-heroe-cuerpo" class="batalla-heroe-cuerpo"></div>
         <p id="batalla-heroe-nombre" class="batalla-etiqueta etiqueta-heroe"></p>
       </div>
-      <div class="batalla-corazon">♥</div>
+      <div class="batalla-explosion">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="batalla-regalo">
+        <div class="batalla-foco"></div>
+        <div id="batalla-regalo-tapa" class="batalla-regalo-tapa"></div>
+        <div id="batalla-regalo-caja" class="batalla-regalo-caja"></div>
+        <p class="batalla-etiqueta etiqueta-regalo">REGALO</p>
+      </div>
+      <div class="batalla-confeti">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div id="batalla-corazon" class="batalla-corazon"></div>
       <p id="batalla-final" class="batalla-final"></p>
       <div class="batalla-suelo"></div>
+      <div class="batalla-destello"></div>
     </div>
     <div class="batalla-botones">
       <button type="button" id="btn-batalla-repetir" class="btn btn-secundario">OTRA VEZ</button>
-      <button type="button" id="btn-batalla-cerrar" class="btn btn-principal">CONTINUAR ▶</button>
+      <button type="button" id="btn-batalla-cerrar" class="btn btn-principal">CONTINUAR</button>
     </div>
   </div>
 
@@ -226,6 +264,11 @@
       <div id="corto-calavera" class="corto-calavera"></div>
       <p id="corto-top" class="corto-top" hidden></p>
       <p id="corto-mundo" class="corto-mundo-titulo" hidden></p>
+      <div id="corto-vs" class="corto-vs" hidden>
+        <span id="corto-vs-a" class="vs-nombre"></span>
+        <span class="vs-letras">VS</span>
+        <span id="corto-vs-b" class="vs-nombre"></span>
+      </div>
       <p id="corto-ronda" class="corto-ronda"></p>
       <p id="corto-quedan" class="corto-quedan"></p>
       <p id="corto-burla" class="corto-burla" hidden></p>
@@ -233,6 +276,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

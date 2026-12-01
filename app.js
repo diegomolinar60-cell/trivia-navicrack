@@ -102,6 +102,10 @@ const sonidos = {
   },
   fuego() { tono(500, 0, 0.35, "sawtooth", 0.06, 120); },
   golpe() { tono(160, 0, 0.12, "square", 0.14, 60); tono(1200, 0.02, 0.08, "square", 0.07, 400); },
+  rugido() { tono(110, 0, 0.9, "sawtooth", 0.12, 55); tono(165, 0.05, 0.8, "square", 0.06, 70); },
+  poder() { [392, 494, 587, 784, 988, 1175].forEach((f, i) => tono(f, i * 0.06, 0.1, "square", 0.07)); },
+  explosion() { tono(300, 0, 1.2, "sawtooth", 0.16, 30); tono(80, 0, 1.2, "square", 0.12, 25); },
+  regalo() { [784, 988, 1175, 1568].forEach((f, i) => tono(f, i * 0.09, 0.18, "triangle", 0.2)); },
   ganador() {
     const notas = [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.3], [784, 0.12], [1047, 0.6]];
     let t = 0;
@@ -260,7 +264,7 @@ function pararMusica() {
 // Del top 10 al top 6: épica 1; del 5 al 3: épica 2; final y batalla: épica 3.
 function pistaDeseada() {
   if (estado.pantalla === "ganador") return batallaEnCurso ? "epica3" : "ganador";
-  const n = vistaPreviaJefe || (temaActual() ? estado.activos.length : 0);
+  const n = vistaPreviaJefe || (temaActual() ? jugadoresEnPantalla() : 0);
   if (n === 2) return "epica3";
   if (n >= 3 && n <= 5) return "epica2";
   if (n >= 6 && n <= 10) return "epica1";
@@ -499,7 +503,11 @@ function dibujar() {
   });
   zonaPartida.hidden = estado.pantalla === "config";
   $("panel-efectos").hidden = estado.pantalla !== "config";
-  $("btn-sonido").textContent = sonidoActivo ? "🔊" : "🔇";
+  const iconoSonido = sonidoActivo ? "iconoSonido" : "iconoSilencio";
+  if ($("btn-sonido").dataset.icono !== iconoSonido) {
+    $("btn-sonido").innerHTML = pixelSVG(SPRITES[iconoSonido], "icono");
+    $("btn-sonido").dataset.icono = iconoSonido;
+  }
   $("btn-musica").classList.toggle("apagado", !musicaActiva);
   dibujarTema();
   actualizarMusica();
@@ -528,7 +536,7 @@ function dibujarConfig() {
       guardarEstado();
     });
 
-    const quitar = crearBoton("✕", "", () => {
+    const quitar = crearBoton("X", "", () => {
       estado.nombresConfig.splice(i, 1);
       guardarEstado();
       dibujar();
@@ -556,7 +564,7 @@ function dibujarRonda() {
   $("turno-frase").hidden = terminados || !estado.turno.frase;
   $("btn-siguiente").disabled = terminados;
   $("btn-siguiente").textContent = estado.turno.bolsa.length === 0 && !terminados
-    ? "FIN DE TURNOS ▶" : "SIGUIENTE TURNO ▶";
+    ? "FIN DE TURNOS" : "SIGUIENTE TURNO";
 
   rejillaRonda.innerHTML = "";
   estado.activos.forEach((jugador) => {
@@ -623,7 +631,7 @@ function dibujarGanador() {
   for (let i = 0; i < 18; i++) {
     const s = document.createElement("span");
     s.className = "estrella";
-    s.textContent = "★";
+    s.textContent = "";
     s.style.left = Math.random() * 95 + "%";
     s.style.animationDuration = 2 + Math.random() * 3 + "s";
     s.style.animationDelay = -Math.random() * 5 + "s";
@@ -660,7 +668,7 @@ function verCorto() {
 
 function verCortoJefe() {
   const n = vistaPreviaJefe || 10;
-  mostrarCorto({ tema: TEMAS_TOP[n], ronda: 19 - n, quedan: n });
+  mostrarCorto({ tema: TEMAS_TOP[n], ronda: 19 - n, quedan: n, finalistas: estado.nombresConfig.slice(0, 2) });
 }
 
 // Cada pulsación pasa al siguiente top: 10 → 9 → 8 → ... → final.
@@ -676,7 +684,7 @@ function verRondaJefe() {
 
 function salirVistaPrevia() {
   vistaPreviaJefe = null;
-  $("btn-ver-ronda-jefe").textContent = "▶ VER TOPS (10 AL FINAL)";
+  $("btn-ver-ronda-jefe").textContent = "VER TOPS (10 AL FINAL)";
   dibujar();
 }
 
@@ -787,6 +795,7 @@ async function eliminarMasVotado() {
   ocultarAviso(avisoVotacion);
   const posicion = estado.activos.indexOf(elegido);
   const turnoAntes = JSON.parse(JSON.stringify(estado.turno));
+  jugadoresMostrados = estado.activos.length;
 
   estado.activos.splice(posicion, 1);
   estado.eliminados.push({ nombre: elegido.nombre, ronda: estado.ronda, posicion, turnoAntes });
@@ -815,28 +824,203 @@ function cerrarMensajeFuera() {
   else mostrarCorto({ eliminado: ultimo ? ultimo.nombre : "" });
 }
 
+// ---------- Pixel art propio: personajes, regalo e iconos (sin emojis) ----------
+
+// Cada sprite es una lista de filas; cada letra es un color de su paleta y "." es transparente.
+function pixelSVG(sprite, clase = "") {
+  const alto = sprite.filas.length;
+  const ancho = sprite.filas[0].length;
+  let rects = "";
+  sprite.filas.forEach((fila, y) => {
+    [...fila].forEach((c, x) => {
+      if (c !== "." && sprite.colores[c]) {
+        rects += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + sprite.colores[c] + '"/>';
+      }
+    });
+  });
+  return '<svg class="pixel ' + clase + '" viewBox="0 0 ' + ancho + " " + alto +
+    '" shape-rendering="crispEdges" aria-hidden="true">' + rects + "</svg>";
+}
+
+const SPRITES = {
+  // Mundo Hielo: muñeco de nieve con gorro y bufanda
+  hielo: {
+    colores: { W: "#f4fbff", K: "#111", O: "#ff8a00", R: "#e8372c", B: "#2b4c9b", b: "#6b4423", L: "#9fd3f0" },
+    filas: [
+      "....BBBB....",
+      "....BBBB....",
+      "...BBBBBB...",
+      "....WWWW....",
+      "...WKWWKW...",
+      "...WWWOOOO..",
+      "....WWWW....",
+      "...RRRRRR...",
+      "..WWWRWWWW..",
+      "b.WWWWKWWW.b",
+      ".bWWWWWWWWb.",
+      "..WWWWKWWW..",
+      "..WWWWWWWW..",
+      ".WWWWWWWWWW.",
+      ".WWWWKWWWWW.",
+      "..LLLLLLLL.."
+    ]
+  },
+  // Galaxia Arcade: alien astronauta
+  espacio: {
+    colores: { G: "#7dffb0", D: "#1d8a4f", K: "#111", C: "#9be7ff", S: "#e8e8f0", P: "#7b3fe4" },
+    filas: [
+      ".....D......",
+      ".....G......",
+      "...CCCCCC...",
+      "..CCGGGGCC..",
+      "..CGKGGKGC..",
+      "..CGGGGGGC..",
+      "..CCGDDGCC..",
+      "...CCCCCC...",
+      "..SSSSSSSS..",
+      ".SSPSSSSPSS.",
+      ".SS.SSSS.SS.",
+      "....SSSS....",
+      "....S..S....",
+      "...PP..PP..."
+    ]
+  },
+  // Selva Perdida: tucán
+  selva: {
+    colores: { K: "#1a1a1a", W: "#fffbe6", O: "#ff8a00", Y: "#ffd23f", B: "#3a8dff", R: "#e8372c" },
+    filas: [
+      "............",
+      "...KKKK.....",
+      "..KKKKKK....",
+      "..KBWKKKOOOO",
+      "..KWWKKKOOOR",
+      "..KWWWKKYYY.",
+      "..KWWWWKK...",
+      "..KKWWWKK...",
+      "...KKKKKK...",
+      "....KKKK....",
+      "....Y..Y....",
+      "...YY..YY..."
+    ]
+  },
+  // Mansión Fantasma: fantasma con farol
+  fantasma: {
+    colores: { W: "#eee2ff", K: "#221a33", Y: "#ffd23f", G: "#8a8a99" },
+    filas: [
+      "....WWWW....",
+      "...WWWWWW...",
+      "..WWWWWWWW..",
+      "..WKKWWKKW..",
+      "..WKKWWKKW..",
+      "..WWWWWWWW..",
+      "..WWWKKWWW..",
+      ".WWWWWWWWWW.",
+      ".WWWWWWWWWWG",
+      ".WWWWWWWWWWG",
+      ".WWWWWWWWWYY",
+      ".WWWWWWWWWYY",
+      ".WWWWWWWWWW.",
+      ".WW.WWW.WWW.",
+      ".W...W...W.."
+    ]
+  },
+  // Ciudad Neón: robot
+  ciber: {
+    colores: { M: "#ff2fa0", C: "#00e5ff", D: "#1a0033", Y: "#ffd23f" },
+    filas: [
+      ".....C......",
+      ".....M......",
+      "..DDDDDDDD..",
+      "..DCCDDCCD..",
+      "..DCCDDCCD..",
+      "..DDDDDDDD..",
+      "..DMMMMMMD..",
+      "...DDDDDD...",
+      ".MDDDDDDDDM.",
+      ".MDCYDDYCDM.",
+      ".MDDDDDDDDM.",
+      "...DD..DD...",
+      "...DD..DD...",
+      "..CCC..CCC.."
+    ]
+  },
+  // Premio: regalo navideño (tapa y caja por separado para abrirlo)
+  regaloTapa: {
+    colores: { R: "#e8372c", r: "#9e1b14", G: "#2fb34a", Y: "#ffc21a" },
+    filas: [
+      "..YY....YY..",
+      "...YY..YY...",
+      "....YYYY....",
+      "RRRRRGGRRRRR",
+      "rrrrrGGrrrrr"
+    ]
+  },
+  regaloCaja: {
+    colores: { R: "#e8372c", r: "#9e1b14", G: "#2fb34a", W: "#fff" },
+    filas: [
+      ".RRRRGGRRRR.",
+      ".RWRRGGRRWR.",
+      ".GGGGGGGGGG.",
+      ".RRRRGGRRRR.",
+      ".RRWRGGRWRR.",
+      ".rrrrGGrrrr."
+    ]
+  },
+  corazon: {
+    colores: { P: "#ff3b6b", W: "#ffd0dc" },
+    filas: [".PP.PP.", "PWPPPPP", "PPPPPPP", ".PPPPP.", "..PPP..", "...P..."]
+  },
+  iconoMusica: {
+    colores: { K: "#111" },
+    filas: ["...KKKKK", "...K...K", "...K...K", "...K...K", ".KKK.KKK", "KKKK.KKK", "KKKK.KKK", ".KK...K."]
+  },
+  iconoSonido: {
+    colores: { K: "#111" },
+    filas: ["....K....", "...KK..K.", "KKKKK.K..", "KKKKK.K.K", "KKKKK.K.K", "KKKKK.K..", "...KK..K.", "....K...."]
+  },
+  iconoSilencio: {
+    colores: { K: "#111", R: "#e8372c" },
+    filas: ["....K....", "...KK....", "KKKKK.R.R", "KKKKK..R.", "KKKKK.R.R", "KKKKK....", "...KK....", "....K...."]
+  },
+  iconoPantalla: {
+    colores: { K: "#111" },
+    filas: ["KKK..KKK", "K......K", "K......K", "........", "........", "K......K", "K......K", "KKK..KKK"]
+  }
+};
+
 // ---------- Tops: Calavera Crack (10, 5, 3, 2) y mundos de videojuego (9, 8, 7, 6, 4) ----------
 
 const TEMAS_TOP = {
   10: { tipo: "jefe", top: "¡TOP 10!", titulo: "CASTILLO CALAVERA", frase: "LA CALAVERA CRACK DESPIERTA" },
-  9:  { tipo: "hielo", top: "¡TOP 9!", titulo: "MUNDO HIELO", frase: "CUIDADO: EL SUELO RESBALA", icono: "❄️" },
-  8:  { tipo: "espacio", top: "¡TOP 8!", titulo: "GALAXIA ARCADE", frase: "ESQUIVA METEORITOS Y RESPONDE", icono: "🚀" },
-  7:  { tipo: "selva", top: "¡TOP 7!", titulo: "SELVA PERDIDA", frase: "SOLO LOS LISTOS SALEN DE AQUI", icono: "🌴" },
-  6:  { tipo: "fantasma", top: "¡TOP 6!", titulo: "MANSION FANTASMA", frase: "ALGO TE ESTA MIRANDO...", icono: "👻" },
+  9:  { tipo: "hielo", top: "¡TOP 9!", titulo: "MUNDO HIELO", frase: "EL MUÑECO DE NIEVE TE VIGILA" },
+  8:  { tipo: "espacio", top: "¡TOP 8!", titulo: "GALAXIA ARCADE", frase: "EL ALIEN QUIERE TU CEREBRO" },
+  7:  { tipo: "selva", top: "¡TOP 7!", titulo: "SELVA PERDIDA", frase: "EL TUCAN SABE TODAS LAS RESPUESTAS" },
+  6:  { tipo: "fantasma", top: "¡TOP 6!", titulo: "MANSION FANTASMA", frase: "ALGO TE ESTA MIRANDO..." },
   5:  { tipo: "jefe", top: "¡TOP 5!", titulo: "CASTILLO CALAVERA", frase: "EL CASTILLO EMPIEZA A ARDER" },
-  4:  { tipo: "ciber", top: "¡TOP 4!", titulo: "CIUDAD NEON", frase: "ULTIMA PARADA ANTES DEL TOP 3", icono: "🌆" },
+  4:  { tipo: "ciber", top: "¡TOP 4!", titulo: "CIUDAD NEON", frase: "EL ROBOT YA CALCULO QUIEN SE VA" },
   3:  { tipo: "jefe", top: "¡TOP 3!", titulo: "CASTILLO CALAVERA", frase: "NADIE SALE VIVO DE AQUI" },
-  2:  { tipo: "jefe", top: "¡GRAN FINAL!", titulo: "CASTILLO CALAVERA", frase: "CARA A CARA CON LA CALAVERA" }
+  2:  { tipo: "final", top: "¡GRAN FINAL!", titulo: "TRONO DE LA CALAVERA", frase: "SOLO UNO SALDRA CON VIDA" }
 };
 const TIPOS_MUNDO = ["hielo", "espacio", "selva", "fantasma", "ciber"];
 
 // Vista previa desde la portada; no toca la partida.
 let vistaPreviaJefe = null;
 
+// Tras eliminar, el mundo anterior se queda puesto hasta que termina el corto de transición.
+let jugadoresMostrados = null;
+
+function jugadoresEnPantalla() {
+  return jugadoresMostrados !== null ? jugadoresMostrados : estado.activos.length;
+}
+
 function temaActual() {
   if (vistaPreviaJefe) return TEMAS_TOP[vistaPreviaJefe];
   const enJuego = estado.pantalla === "ronda" || estado.pantalla === "votacion";
-  return enJuego ? TEMAS_TOP[estado.activos.length] || null : null;
+  return enJuego ? TEMAS_TOP[jugadoresEnPantalla()] || null : null;
+}
+
+function esCastillo(tema) {
+  return Boolean(tema && (tema.tipo === "jefe" || tema.tipo === "final"));
 }
 
 // Calavera Crack: villano original en pixel art (calavera con corona).
@@ -859,15 +1043,23 @@ const CALAVERA_SVG =
   '</svg>';
 
 function iconoTema(tema) {
-  return tema.tipo === "jefe" ? CALAVERA_SVG : '<span class="icono-mundo">' + tema.icono + "</span>";
+  return esCastillo(tema) ? CALAVERA_SVG : pixelSVG(SPRITES[tema.tipo], "personaje");
 }
 
 function dibujarTema() {
   const tema = temaActual();
   const body = document.body;
-  body.classList.toggle("modo-jefe", Boolean(tema && tema.tipo === "jefe"));
-  body.classList.toggle("modo-mundo", Boolean(tema && tema.tipo !== "jefe"));
+  body.classList.toggle("modo-jefe", esCastillo(tema));
+  body.classList.toggle("modo-final", Boolean(tema && tema.tipo === "final"));
+  body.classList.toggle("modo-mundo", Boolean(tema && !esCastillo(tema)));
   TIPOS_MUNDO.forEach((t) => body.classList.toggle("tema-" + t, Boolean(tema && tema.tipo === t)));
+  // Personaje del mundo paseando por el escenario
+  const personaje = $("personaje-mundo");
+  const tipoPersonaje = tema && !esCastillo(tema) ? tema.tipo : "";
+  if (personaje.dataset.tipo !== tipoPersonaje) {
+    personaje.innerHTML = tipoPersonaje ? pixelSVG(SPRITES[tipoPersonaje], "personaje") : "";
+    personaje.dataset.tipo = tipoPersonaje;
+  }
   $("btn-salir-vista").hidden = !vistaPreviaJefe;
 
   const banner = $("banner-jefe");
@@ -906,7 +1098,14 @@ function mostrarCorto(opciones = {}) {
   const tema = "tema" in opciones ? opciones.tema : TEMAS_TOP[estado.activos.length] || null;
   const ronda = opciones.ronda || estado.ronda;
   const quedan = opciones.quedan || estado.activos.length;
-  const esJefe = Boolean(tema && tema.tipo === "jefe");
+  const esJefe = esCastillo(tema);
+  const esFinal = Boolean(tema && tema.tipo === "final");
+  const finalistas = opciones.finalistas || estado.activos.map((j) => j.nombre);
+  $("corto-vs").hidden = !esFinal;
+  if (esFinal) {
+    $("corto-vs-a").textContent = finalistas[0] || "";
+    $("corto-vs-b").textContent = finalistas[1] || "";
+  }
 
   $("corto-ronda").textContent = "RONDA " + ronda;
   $("corto-quedan").textContent = "QUEDAN " + quedan + " JUGADORES";
@@ -916,9 +1115,10 @@ function mostrarCorto(opciones = {}) {
   $("corto-mundo").hidden = !tema;
   $("corto-calavera").innerHTML = tema ? iconoTema(tema) : "";
   const burla = opciones.eliminado ? despedidaPara(opciones.eliminado) : "";
-  $("corto-burla").textContent = burla ? "🎤 " + burla : "";
+  $("corto-burla").textContent = burla;
   $("corto-burla").hidden = !burla;
-  corto.className = "corto" + (esJefe ? " corto-jefe" : "") + (tema && !esJefe ? " corto-mundo corto-tema-" + tema.tipo : "");
+  corto.className = "corto" + (esJefe ? " corto-jefe" : "") + (esFinal ? " corto-final" : "") +
+    (tema && !esJefe ? " corto-mundo corto-tema-" + tema.tipo : "");
 
   // Reiniciar las animaciones cada vez que aparece.
   corto.hidden = false;
@@ -930,32 +1130,22 @@ function mostrarCorto(opciones = {}) {
   if (esJefe) sonidos.cortoJefe(); else sonidos.corto();
 
   clearTimeout(temporizadorCorto);
-  temporizadorCorto = setTimeout(cerrarCorto, burla ? 6500 : 4000);
+  temporizadorCorto = setTimeout(cerrarCorto, esFinal ? 7500 : burla ? 6500 : 4000);
 }
 
 function cerrarCorto() {
   clearTimeout(temporizadorCorto);
   $("corto").hidden = true;
   cortoVisible = false;
+  // Ahora sí: se pasa al mundo de la ronda nueva.
+  if (jugadoresMostrados !== null) {
+    jugadoresMostrados = null;
+    dibujar();
+  }
   actualizarMusica();
 }
 
 // ---------- Batalla final: el ganador contra el 2.º lugar ----------
-
-const PRINCESA_SVG =
-  '<svg viewBox="0 0 12 14" width="48" height="56" shape-rendering="crispEdges" aria-hidden="true">' +
-  '<rect x="4" y="0" width="1" height="1" fill="#ffc21a"/><rect x="6" y="0" width="1" height="1" fill="#ffc21a"/>' +
-  '<rect x="8" y="0" width="1" height="1" fill="#ffc21a"/><rect x="4" y="1" width="5" height="1" fill="#ffc21a"/>' +
-  '<rect x="6" y="1" width="1" height="1" fill="#18d1c2"/>' +
-  '<rect x="3" y="2" width="7" height="1" fill="#5a2d0c"/>' +
-  '<rect x="2" y="3" width="2" height="4" fill="#5a2d0c"/><rect x="9" y="3" width="2" height="4" fill="#5a2d0c"/>' +
-  '<rect x="4" y="3" width="5" height="3" fill="#f1c27d"/><rect x="5" y="4" width="1" height="1" fill="#111"/>' +
-  '<rect x="7" y="4" width="1" height="1" fill="#111"/><rect x="6" y="5" width="1" height="1" fill="#e85a8a"/>' +
-  '<rect x="5" y="6" width="3" height="1" fill="#f1c27d"/>' +
-  '<rect x="3" y="7" width="7" height="3" fill="#18b3a8"/><rect x="2" y="8" width="1" height="2" fill="#f1c27d"/>' +
-  '<rect x="10" y="8" width="1" height="2" fill="#f1c27d"/><rect x="6" y="8" width="1" height="1" fill="#ffc21a"/>' +
-  '<rect x="2" y="10" width="9" height="2" fill="#18b3a8"/><rect x="1" y="12" width="11" height="2" fill="#0e7a72"/>' +
-  '</svg>';
 
 let temporizadoresBatalla = [];
 let batallaMostrada = false;
@@ -989,6 +1179,7 @@ function capitalizar(texto) {
 function iniciarBatalla() {
   pararBatalla();
   batallaMostrada = true;
+  jugadoresMostrados = null;
   const ganador = estado.activos[0] ? estado.activos[0].nombre : "";
   const ultimo = estado.eliminados[estado.eliminados.length - 1];
   // Greta nunca hace de villana: si queda 2.ª, el villano es la Calavera y ella recibe una mención.
@@ -1004,12 +1195,19 @@ function iniciarBatalla() {
   $("batalla-final").append(
     document.createTextNode("¡" + ganador + " DERROTO A " + villano + "!"),
     document.createElement("br"),
-    document.createTextNode("Y SE LLEVA EL PREMIO")
+    document.createTextNode("Y SE LLEVA EL REGALO NAVIDEÑO")
   );
   const heroe = $("batalla-heroe-cuerpo");
   if (!heroe.firstChild) heroe.innerHTML = document.querySelector(".navi-sprite").outerHTML;
   if (!$("batalla-villano-cuerpo").firstChild) $("batalla-villano-cuerpo").innerHTML = CALAVERA_SVG;
-  if (!$("batalla-princesa").firstChild) $("batalla-princesa").innerHTML = PRINCESA_SVG;
+  if (!$("batalla-regalo-tapa").firstChild) {
+    $("batalla-regalo-tapa").innerHTML = pixelSVG(SPRITES.regaloTapa);
+    $("batalla-regalo-caja").innerHTML = pixelSVG(SPRITES.regaloCaja);
+    $("batalla-corazon").innerHTML = pixelSVG(SPRITES.corazon);
+  }
+  $("batalla-vs-a").textContent = ganador;
+  $("batalla-vs-b").textContent = villano;
+  $("batalla-super").textContent = "¡SUPER " + ganador + "!";
 
   $("batalla-capa").hidden = false;
   ajustarEscalaBatalla();
@@ -1020,11 +1218,16 @@ function iniciarBatalla() {
 
   batallaEnCurso = true;
   actualizarMusica();
+  // Línea de tiempo de 16 s (debe coincidir con style.css).
   const en = (seg, fn) => temporizadoresBatalla.push(setTimeout(fn, seg * 1000));
-  [1.12, 2.4, 3.68].forEach((t) => en(t, sonidos.fuego));
-  [2.08, 3.36, 4.64].forEach((t) => en(t, sonidos.golpe));
-  en(4.9, sonidos.fuera);
-  en(7, () => {
+  en(0.2, sonidos.cortoJefe);
+  [2.9, 8.6].forEach((t) => en(t, sonidos.rugido));
+  [3.84, 5.12, 6.4, 7.68].forEach((t) => en(t, sonidos.fuego));
+  [4.8, 6.08, 7.36, 10.56, 11.52].forEach((t) => en(t, sonidos.golpe));
+  en(9.7, sonidos.poder);
+  en(12.5, sonidos.explosion);
+  en(14.4, sonidos.regalo);
+  en(15.5, () => {
     batallaEnCurso = false;
     actualizarMusica();
     sonidos.ganador();
@@ -1036,6 +1239,7 @@ function deshacerEliminacion() {
   if (!ultimo) return;
   pararBatalla();
   batallaMostrada = false;
+  jugadoresMostrados = null;
 
   ocultarAviso(avisoVotacion);
   estado.activos.splice(ultimo.posicion, 0, { nombre: ultimo.nombre, votos: 0 });
@@ -1056,6 +1260,7 @@ async function reiniciarJuego() {
   ocultarAviso(avisoConfig);
   pararBatalla();
   batallaMostrada = false;
+  jugadoresMostrados = null;
   estado = estadoInicial(estado.nombresConfig);
   guardarEstado();
   dibujar();
@@ -1112,6 +1317,8 @@ $("btn-repetir-batalla").addEventListener("click", iniciarBatalla);
 $("btn-batalla-repetir").addEventListener("click", iniciarBatalla);
 $("btn-batalla-cerrar").addEventListener("click", cerrarBatalla);
 $("btn-pantalla").addEventListener("click", alternarPantallaCompleta);
+$("btn-pantalla").innerHTML = pixelSVG(SPRITES.iconoPantalla, "icono");
+$("btn-musica").innerHTML = pixelSVG(SPRITES.iconoMusica, "icono");
 $("dialogo-si").addEventListener("click", () => responderDialogo(true));
 $("dialogo-no").addEventListener("click", () => responderDialogo(false));
 document.addEventListener("keydown", (e) => {
