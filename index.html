@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trivia Navicrack</title>
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
   <!-- Decorado de fondo (solo visual) -->
@@ -151,11 +151,17 @@
 
     <!-- Pantalla 4: Ganador -->
     <section id="pantalla-ganador" class="panel panel-ganador" hidden>
-      <button type="button" id="btn-repetir-batalla" class="btn btn-secundario">VER LA BATALLA OTRA VEZ</button>
       <h2>¡NIVEL COMPLETADO!</h2>
-      <p class="subtitulo">GANADOR</p>
+      <p class="subtitulo">EL GANADOR ES</p>
       <p id="nombre-ganador" class="ganador"></p>
+      <div class="ganador-premio">
+        <div id="ganador-arbol-1" class="ganador-arbol"></div>
+        <div id="ganador-regalo" class="ganador-regalo"></div>
+        <div id="ganador-arbol-2" class="ganador-arbol"></div>
+      </div>
+      <p class="ganador-texto">¡SE LLEVA EL REGALO DE NAVIDAD!</p>
       <p id="mencion-greta" class="mencion-greta" hidden></p>
+      <button type="button" id="btn-repetir-batalla" class="btn btn-secundario">VER LA BATALLA OTRA VEZ</button>
       <div id="estrellas" class="estrellas" aria-hidden="true"></div>
     </section>
 
@@ -169,7 +175,7 @@
         <button type="button" id="btn-ver-corto" class="btn btn-secundario">VER CORTO DE RONDA</button>
         <button type="button" id="btn-ver-corto-jefe" class="btn btn-secundario">VER CORTO DEL TOP</button>
         <button type="button" id="btn-ver-ronda-jefe" class="btn btn-secundario">VER TOPS (10 AL FINAL)</button>
-        <p class="nota-efectos">VERSIÓN 16</p>
+        <p class="nota-efectos">VERSIÓN 17</p>
       </section>
 
       <!-- Común a ronda, votación y ganador -->
@@ -287,6 +293,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

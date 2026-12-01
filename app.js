@@ -226,6 +226,42 @@ const PISTAS = {
     ]
   },
   // Ganador: "We Wish You a Merry Christmas" (tradicional), en 3/4 y con cascabeles.
+  // Batalla final: banda sonora propia de 16 s que acompaña cada fase (no se repite).
+  batalla: {
+    tempo: 180,
+    tambor: "fuerte",
+    unaVez: true,
+    melodia: [
+      64, 0, 0, 0, 64, 0, 0, 0, 67, 0, 71, 0,
+      76, 0, 79, 76, 0, 74, 76, 0, 71, 0, 74, 0,
+      76, 0, 79, 81, 0, 79, 76, 0, 74, 0, 71, 0,
+      83, 0, 81, 79, 0, 76, 79, 0, 81, 0, 83, 0,
+      77, 0, 77, 80, 0, 79, 77, 0, 75, 0, 79, 0,
+      82, 0, 80, 79, 0, 77, 80, 0, 82, 0, 84, 0,
+      64, 67, 71, 76, 79, 83, 88, 0, 0, 0, 0, 0,
+      79, 79, 79, 84, 0, 0, 83, 84, 0, 0, 0, 0
+    ],
+    bajo: [
+      40, 40, 40, 40, 40, 40, 40, 40, 43, 43, 47, 47,
+      40, 52, 40, 52, 40, 52, 38, 50, 38, 50, 36, 48,
+      40, 52, 40, 52, 40, 52, 38, 50, 38, 50, 36, 48,
+      40, 52, 40, 52, 40, 52, 38, 50, 38, 50, 36, 48,
+      41, 53, 41, 53, 41, 53, 39, 51, 39, 51, 37, 49,
+      41, 53, 41, 53, 41, 53, 39, 51, 39, 51, 37, 49,
+      40, 0, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0,
+      48, 0, 48, 0, 55, 0, 48, 0, 0, 0, 0, 0
+    ],
+    arpegio: [
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      64, 67, 71, 76, 64, 67, 71, 76, 64, 67, 71, 76,
+      64, 67, 71, 76, 64, 67, 71, 76, 64, 67, 71, 76,
+      64, 67, 71, 76, 64, 67, 71, 76, 64, 67, 71, 76,
+      65, 68, 72, 77, 65, 68, 72, 77, 65, 68, 72, 77,
+      65, 68, 72, 77, 65, 68, 72, 77, 65, 68, 72, 77,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ]
+  },
   ganador: {
     tempo: 172,
     staccato: 0.6,
@@ -306,6 +342,7 @@ function programarMusica() {
   if (!pista) return;
   const corchea = 60 / pista.tempo / 2;
   while (musica.siguiente < audio.currentTime + 0.2) {
+    if (pista.unaVez && musica.paso >= pista.melodia.length) return;
     const i = musica.paso % pista.melodia.length;
     const largo = pista.staccato || 0.9;
     if (pista.melodia[i]) notaMusica(pista.melodia[i], musica.siguiente, corchea * largo, "square", 0.06);
@@ -314,7 +351,7 @@ function programarMusica() {
     if (pista.cascabel && i % 2 === 0) cascabel(musica.siguiente, i % 4 === 0 ? 0.035 : 0.02);
     const b = pista.bajo[i % pista.bajo.length];
     if (b) notaMusica(b, musica.siguiente, corchea * 0.95, "triangle", 0.14);
-    if (pista.arpegio) notaMusica(pista.arpegio[i % pista.arpegio.length] + 12, musica.siguiente, corchea * 0.5, "square", 0.025);
+    if (pista.arpegio && pista.arpegio[i % pista.arpegio.length]) notaMusica(pista.arpegio[i % pista.arpegio.length] + 12, musica.siguiente, corchea * 0.5, "square", 0.025);
     // Tambor: bombo grave en cada tiempo; en las pistas "fuerte", también caja (ruido) a contratiempo.
     if (pista.tambor && i % 2 === 0) notaMusica(i % 8 === 0 ? 36 : 31, musica.siguiente, 0.06, "square", 0.06);
     if (pista.tambor === "fuerte" && i % 4 === 2) cajaRuido(musica.siguiente);
@@ -338,7 +375,7 @@ function pararMusica() {
 
 // Del top 10 al top 6: épica 1; del 5 al 3: épica 2; final y batalla: épica 3.
 function pistaDeseada() {
-  if (estado.pantalla === "ganador") return batallaEnCurso ? "epica3" : "ganador";
+  if (estado.pantalla === "ganador") return batallaEnCurso ? "batalla" : "ganador";
   const n = vistaPreviaJefe || (temaActual() ? jugadoresEnPantalla() : 0);
   if (n === 2) return "epica3";
   if (n >= 3 && n <= 5) return "epica2";
@@ -1242,6 +1279,10 @@ function dibujarTema() {
   document.getElementById("arbol-navidad").innerHTML = pixelSVG(SPRITES.arbol, "arbol");
   document.getElementById("regalo-suelo-1").innerHTML = pixelSVG(SPRITES.regaloRojo);
   document.getElementById("regalo-suelo-2").innerHTML = pixelSVG(SPRITES.regaloAzul);
+  // Pantalla del ganador: regalo entre dos árboles
+  document.getElementById("ganador-arbol-1").innerHTML = pixelSVG(SPRITES.arbol);
+  document.getElementById("ganador-arbol-2").innerHTML = pixelSVG(SPRITES.arbol);
+  document.getElementById("ganador-regalo").innerHTML = pixelSVG(SPRITES.regaloRojo);
   // Gorro de Santa para Navi
   document.querySelector(".navi-salto").insertAdjacentHTML("afterbegin", pixelSVG(SPRITES.gorro, "gorro gorro-navi"));
 })();
@@ -1296,6 +1337,7 @@ function mostrarCorto(opciones = {}) {
   corto.hidden = false;
   void corto.offsetWidth;
   corto.classList.add("activo");
+  ajustarCorto();
 
   cortoVisible = true;
   actualizarMusica();
@@ -1304,6 +1346,16 @@ function mostrarCorto(opciones = {}) {
   clearTimeout(temporizadorCorto);
   temporizadorCorto = setTimeout(cerrarCorto, esFinal ? 7500 : burla ? 6500 : 4000);
 }
+
+// Reduce el contenido del corto si no cabe en la pantalla (para que nunca se corte).
+function ajustarCorto() {
+  const contenido = document.querySelector(".corto-contenido");
+  contenido.style.transform = "";
+  const alto = contenido.scrollHeight;
+  const disponible = window.innerHeight - 40;
+  if (alto > disponible) contenido.style.transform = "scale(" + (disponible / alto).toFixed(3) + ")";
+}
+window.addEventListener("resize", () => { if (!$("corto").hidden) ajustarCorto(); });
 
 function cerrarCorto() {
   clearTimeout(temporizadorCorto);

@@ -2664,3 +2664,92 @@ body.modo-final .rayo { display: block; animation: relampago 5s infinite; }
 @media (min-width: 900px) and (orientation: landscape) {
   .contenido { padding-top: 30px; }
 }
+
+/* =========================================================
+   ARREGLOS VERSIÓN 17
+   ========================================================= */
+
+/* 2. Nombres enteros en la votación: no se parten a mitad de palabra */
+.caja-nombre {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  .caja-nombre { font-size: clamp(10px, 1.02vw, 22px); white-space: nowrap; }
+  .caja-voto .caja-nombre { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* 3. ¡FUERA! grande y tapando la ronda siguiente */
+.mensaje-fuera { background: rgba(0, 0, 0, 0.94); }
+@media (min-width: 900px) and (orientation: landscape) {
+  .mensaje-caja { max-width: 760px; padding: 40px 28px; }
+  .mensaje-titulo { font-size: clamp(48px, 7vw, 96px); text-shadow: 6px 6px 0 #fff; }
+  .mensaje-nombre { font-size: clamp(28px, 4vw, 56px); margin: 28px 0; }
+  .mensaje-pista { font-size: 14px; }
+}
+
+/* 4. Cuadro de confirmación grande en la tele */
+@media (min-width: 900px) and (orientation: landscape) {
+  .dialogo-caja { max-width: 820px; padding: 36px 28px 28px; }
+  .dialogo-texto { font-size: clamp(20px, 2.4vw, 34px); margin-bottom: 28px; }
+  .dialogo-botones .btn { font-size: clamp(14px, 1.6vw, 22px); padding: 18px 12px; }
+}
+
+/* 1. El corto se reduce solo si no cabe (ver ajustarCorto en app.js) */
+.corto-contenido { transform-origin: center center; }
+
+/* 6. Gorro bien colocado sobre la cabeza del héroe en la batalla */
+.batalla-heroe-cuerpo .con-gorro .gorro {
+  top: -16px;
+  left: 6px;
+  width: 34px;
+}
+
+/* Los gorros nunca bloquean clics ni se salen de su personaje */
+.gorro { pointer-events: none; }
+.con-gorro { overflow: visible; max-width: 100%; }
+
+/* 7. Pantalla del ganador */
+.panel-ganador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.panel-ganador h2 { font-size: clamp(18px, 2.4vw, 34px); margin: 0; }
+.panel-ganador .subtitulo { font-size: clamp(11px, 1.2vw, 18px); margin: 6px 0 0; }
+.ganador {
+  margin: 6px 0;
+  font-size: clamp(40px, 7vw, 120px);
+  text-transform: uppercase;
+}
+.ganador-premio {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 48px);
+  margin: 6px 0;
+}
+.ganador-arbol { width: clamp(60px, 7vw, 120px); }
+.ganador-regalo {
+  width: clamp(60px, 7vw, 120px);
+  animation: regalo-salta 0.8s ease-in-out infinite alternate;
+}
+.ganador-arbol svg, .ganador-regalo svg { width: 100%; }
+@keyframes regalo-salta {
+  from { transform: translateY(0) rotate(-4deg); }
+  to   { transform: translateY(-12px) rotate(4deg); }
+}
+.ganador-texto {
+  margin: 4px 0;
+  font-size: clamp(12px, 1.6vw, 24px);
+  color: #2fb34a;
+  text-shadow: 2px 2px 0 #fff, 4px 4px 0 #000;
+}
+#btn-repetir-batalla {
+  width: auto;
+  margin: 10px 0 0;
+  padding: 12px 22px;
+}
