@@ -425,7 +425,8 @@ const PIROPOS = [
   "Mega crack",
   "Greta, que pro eres",
   "Grecrack",
-  "Grepoxy"
+  "Grepoxy",
+  "Gretastica"
 ];
 
 // Burla de despedida para el eliminado, en el corto de transición.
