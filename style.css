@@ -1065,3 +1065,16 @@ body.modo-jefe {
     animation: none !important;
   }
 }
+
+/* Vista previa de efectos en la portada */
+.nota-efectos {
+  margin: 0 0 4px;
+  font-size: 9px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+#btn-salir-vista {
+  margin-top: 10px;
+  color: var(--negro);
+}

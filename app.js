@@ -398,6 +398,7 @@ function dibujar() {
     el.hidden = estado.pantalla !== nombre;
   });
   zonaPartida.hidden = estado.pantalla === "config";
+  $("panel-efectos").hidden = estado.pantalla !== "config";
   $("btn-sonido").textContent = sonidoActivo ? "🔊" : "🔇";
   $("btn-musica").classList.toggle("apagado", !musicaActiva);
   dibujarJefe();
@@ -544,7 +545,34 @@ function anadirJugador() {
   if (campos.length) campos[campos.length - 1].focus();
 }
 
+// ---------- Vista previa de efectos (portada) ----------
+
+function verCorto() {
+  mostrarCorto({ jefe: null, ronda: 1, quedan: estado.nombresConfig.length });
+}
+
+function verCortoJefe() {
+  mostrarCorto({ jefe: RONDAS_JEFE[10], ronda: 9, quedan: 10 });
+}
+
+// Cada pulsación pasa al siguiente: top 10 → top 5 → top 3 → final.
+function verRondaJefe() {
+  const orden = [10, 5, 3, 2];
+  const i = orden.indexOf(vistaPreviaJefe);
+  vistaPreviaJefe = orden[(i + 1) % orden.length];
+  $("btn-ver-ronda-jefe").textContent = "VER RONDA JEFE (" + RONDAS_JEFE[vistaPreviaJefe].top + ")";
+  dibujar();
+  window.scrollTo(0, 0);
+}
+
+function salirVistaPrevia() {
+  vistaPreviaJefe = null;
+  $("btn-ver-ronda-jefe").textContent = "VER RONDA JEFE";
+  dibujar();
+}
+
 function empezarJuego() {
+  vistaPreviaJefe = null;
   const nombres = estado.nombresConfig.map((n) => n.trim()).filter((n) => n !== "");
 
   if (nombres.length < 2) {
@@ -664,9 +692,17 @@ const RONDAS_JEFE = {
   2:  { top: "¡GRAN FINAL!", frase: "CARA A CARA CON LA CALAVERA" }
 };
 
+// Vista previa desde la portada (10, 5, 3 o 2); no toca la partida.
+let vistaPreviaJefe = null;
+
+function jefeActual() {
+  if (vistaPreviaJefe) return RONDAS_JEFE[vistaPreviaJefe];
+  const enJuego = estado.pantalla === "ronda" || estado.pantalla === "votacion";
+  return enJuego ? RONDAS_JEFE[estado.activos.length] || null : null;
+}
+
 function esRondaJefe() {
-  return (estado.pantalla === "ronda" || estado.pantalla === "votacion")
-    && Boolean(RONDAS_JEFE[estado.activos.length]);
+  return Boolean(jefeActual());
 }
 
 // Calavera Crack: villano original en pixel art (calavera con corona).
@@ -689,8 +725,9 @@ const CALAVERA_SVG =
   '</svg>';
 
 function dibujarJefe() {
-  const jefe = esRondaJefe() ? RONDAS_JEFE[estado.activos.length] : null;
+  const jefe = jefeActual();
   document.body.classList.toggle("modo-jefe", Boolean(jefe));
+  $("btn-salir-vista").hidden = !vistaPreviaJefe;
   const banner = $("banner-jefe");
   banner.hidden = !jefe;
   if (jefe) {
@@ -704,12 +741,15 @@ function dibujarJefe() {
 
 let temporizadorCorto = null;
 
-function mostrarCorto() {
+// opciones (solo para la vista previa): { jefe, ronda, quedan }
+function mostrarCorto(opciones = {}) {
   const corto = $("corto");
-  const jefe = RONDAS_JEFE[estado.activos.length];
+  const jefe = "jefe" in opciones ? opciones.jefe : RONDAS_JEFE[estado.activos.length];
+  const ronda = opciones.ronda || estado.ronda;
+  const quedan = opciones.quedan || estado.activos.length;
 
-  $("corto-ronda").textContent = "RONDA " + estado.ronda;
-  $("corto-quedan").textContent = "QUEDAN " + estado.activos.length + " JUGADORES";
+  $("corto-ronda").textContent = "RONDA " + ronda;
+  $("corto-quedan").textContent = "QUEDAN " + quedan + " JUGADORES";
   $("corto-top").textContent = jefe ? jefe.top : "";
   $("corto-top").hidden = !jefe;
   $("corto-calavera").innerHTML = jefe ? CALAVERA_SVG : "";
@@ -791,6 +831,10 @@ $("btn-sonido").addEventListener("click", cambiarSonido);
 $("btn-musica").addEventListener("click", cambiarMusica);
 mensajeFuera.addEventListener("click", cerrarMensajeFuera);
 $("corto").addEventListener("click", cerrarCorto);
+$("btn-ver-corto").addEventListener("click", verCorto);
+$("btn-ver-corto-jefe").addEventListener("click", verCortoJefe);
+$("btn-ver-ronda-jefe").addEventListener("click", verRondaJefe);
+$("btn-salir-vista").addEventListener("click", salirVistaPrevia);
 
 // Letras de "TRIVIA MEGA CRACK" del corto, cada una con su color y su retraso de salto.
 ["TRIVIA", "MEGA CRACK"].forEach((linea, l) => {
