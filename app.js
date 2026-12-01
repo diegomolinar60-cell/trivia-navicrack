@@ -420,17 +420,12 @@ const BURLAS = [
   "Turno de {n}. Que Dios nos agarre confesados."
 ];
 
+// Frases para Greta aprobadas por el presentador. Solo estas; no añadir otras sin su permiso.
 const PIROPOS = [
-  "{n}, eres súper crack. ¡Tú puedes!",
-  "Turno de {n}, la más crack del juego.",
-  "{n}, eres una genia. ¡Adelante!",
-  "Con ustedes, {n}: talento puro.",
-  "{n}, qué crack eres, de verdad.",
-  "{n}, brillas en cada pregunta.",
-  "{n}, eres la mejor. ¡Vamos con todo!",
-  "Aplausos para {n}, la súper crack.",
-  "{n}, inteligencia nivel experto. ¡A darle!",
-  "{n}, esta pregunta es tuya. ¡Eres crack!"
+  "Mega crack",
+  "Greta, que pro eres",
+  "Grecrack",
+  "Grepoxy"
 ];
 
 // Burla de despedida para el eliminado, en el corto de transición.
@@ -452,12 +447,8 @@ const DESPEDIDAS = [
   "Bye, {n}. Te vamos a recordar... unos cinco minutos."
 ];
 
-const DESPEDIDAS_GRETA = [
-  "Greta se va con la frente en alto. ¡Eres súper crack!",
-  "Aplausos para Greta: jugó como una campeona.",
-  "Greta sale, pero sigue siendo la más crack de todas.",
-  "Greta, gracias por darle nivel a este juego. ¡Eres una genia!"
-];
+// Si eliminan a Greta, se usan las mismas frases aprobadas.
+const DESPEDIDAS_GRETA = PIROPOS;
 
 function despedidaPara(nombre) {
   if (esGreta(nombre)) {
@@ -479,6 +470,8 @@ function esGreta(nombre) {
 function fraseParaTurno(nombre) {
   const lista = esGreta(nombre) ? PIROPOS : BURLAS;
   const clave = esGreta(nombre) ? "bolsaPiropos" : "bolsaBurlas";
+  // Quitar índices de listas antiguas (por si la lista cambió desde la última partida guardada).
+  if (Array.isArray(estado[clave])) estado[clave] = estado[clave].filter((i) => i < lista.length);
   if (!Array.isArray(estado[clave]) || estado[clave].length === 0) {
     estado[clave] = barajar(lista.map((_, i) => i));
   }
@@ -999,7 +992,7 @@ function iniciarBatalla() {
   const segundaEsGreta = Boolean(ultimo && esGreta(ultimo.nombre));
   const villano = ultimo && !segundaEsGreta ? ultimo.nombre : "LA CALAVERA";
   $("mencion-greta").hidden = !segundaEsGreta;
-  $("mencion-greta").textContent = segundaEsGreta ? capitalizar(ultimo.nombre) + ", 2DO LUGAR: ¡ERES SUPER CRACK!" : "";
+  $("mencion-greta").textContent = segundaEsGreta ? "2DO LUGAR: " + capitalizar(ultimo.nombre) + " · MEGA CRACK" : "";
 
   $("batalla-heroe-nombre").textContent = ganador;
   $("batalla-villano-nombre").textContent = villano;
