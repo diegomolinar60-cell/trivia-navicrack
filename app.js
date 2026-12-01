@@ -100,6 +100,8 @@ const sonidos = {
     }, 0);
     tono(900, 0.9, 0.5, "square", 0.06, 60);
   },
+  fuego() { tono(500, 0, 0.35, "sawtooth", 0.06, 120); },
+  golpe() { tono(160, 0, 0.12, "square", 0.14, 60); tono(1200, 0.02, 0.08, "square", 0.07, 400); },
   ganador() {
     const notas = [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.3], [784, 0.12], [1047, 0.6]];
     let t = 0;
@@ -113,6 +115,7 @@ const CLAVE_MUSICA = "rivalMasDebilMusica";
 let musicaActiva = localStorage.getItem(CLAVE_MUSICA) !== "no";
 let hayInteraccion = false; // el navegador solo deja sonar tras el primer toque
 let cortoVisible = false;   // durante el corto de transición la música calla
+let batallaEnCurso = false; // durante la batalla final suena la épica 3
 
 // Notas en número MIDI (60 = Do central); 0 = silencio. Cada paso es una corchea.
 const PISTAS = {
@@ -132,8 +135,8 @@ const PISTAS = {
     melodia: [69, 0, 0, 72, 0, 71, 0, 0, 68, 0, 0, 71, 0, 69, 0, 0],
     bajo:    [45, 45, 45, 45, 45, 45, 45, 45, 40, 40, 40, 40, 40, 40, 40, 40]
   },
-  // Rondas jefe (top 10, 5, 3 y 2): épica, rápida y en menor.
-  jefe: {
+  // Top 10 a top 6: épica (nivel 1).
+  epica1: {
     tempo: 152,
     tambor: true,
     melodia: [
@@ -143,6 +146,40 @@ const PISTAS = {
     bajo: [
       45, 57, 45, 57, 45, 57, 45, 57, 44, 56, 44, 56, 44, 56, 44, 56,
       41, 53, 41, 53, 41, 53, 41, 53, 40, 52, 40, 52, 40, 52, 40, 52
+    ]
+  },
+  // Top 5 a top 3: más épica (nivel 2), con arpegio y tambor en cada paso.
+  epica2: {
+    tempo: 168,
+    tambor: "fuerte",
+    melodia: [
+      74, 0, 74, 77, 76, 74, 72, 74, 0, 70, 0, 72, 74, 0, 69, 0,
+      74, 0, 74, 77, 79, 77, 76, 77, 81, 0, 79, 0, 77, 76, 74, 0
+    ],
+    bajo: [
+      50, 62, 50, 62, 50, 62, 50, 62, 46, 58, 46, 58, 46, 58, 46, 58,
+      48, 60, 48, 60, 48, 60, 48, 60, 45, 57, 45, 57, 45, 57, 45, 57
+    ],
+    arpegio: [
+      62, 65, 69, 74, 62, 65, 69, 74, 58, 62, 65, 70, 58, 62, 65, 70,
+      60, 64, 67, 72, 60, 64, 67, 72, 57, 61, 64, 69, 57, 61, 64, 69
+    ]
+  },
+  // Gran final y batalla del ganador: la más épica (nivel 3).
+  epica3: {
+    tempo: 184,
+    tambor: "fuerte",
+    melodia: [
+      76, 76, 79, 76, 83, 0, 81, 79, 78, 0, 79, 81, 83, 0, 0, 0,
+      76, 76, 79, 76, 84, 0, 83, 81, 79, 78, 76, 78, 79, 81, 83, 86
+    ],
+    bajo: [
+      40, 52, 40, 52, 40, 52, 40, 52, 47, 59, 47, 59, 47, 59, 47, 59,
+      36, 48, 36, 48, 36, 48, 36, 48, 38, 50, 38, 50, 38, 50, 38, 50
+    ],
+    arpegio: [
+      64, 67, 71, 76, 64, 67, 71, 76, 59, 63, 66, 71, 59, 63, 66, 71,
+      60, 64, 67, 72, 60, 64, 67, 72, 62, 66, 69, 74, 62, 66, 69, 74
     ]
   },
   ganador: {
@@ -170,6 +207,24 @@ function notaMusica(n, t, duracion, tipo, volumen) {
   osc.stop(t + duracion + 0.02);
 }
 
+let bufferRuido = null;
+
+function cajaRuido(t) {
+  if (!bufferRuido) {
+    bufferRuido = audio.createBuffer(1, audio.sampleRate * 0.1, audio.sampleRate);
+    const datos = bufferRuido.getChannelData(0);
+    for (let k = 0; k < datos.length; k++) datos[k] = Math.random() * 2 - 1;
+  }
+  const fuente = audio.createBufferSource();
+  const gan = audio.createGain();
+  fuente.buffer = bufferRuido;
+  gan.gain.setValueAtTime(0.06, t);
+  gan.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  fuente.connect(gan).connect(musica.salida);
+  fuente.start(t);
+  fuente.stop(t + 0.1);
+}
+
 // Programa las notas que tocan en los próximos 0,2 s.
 function programarMusica() {
   const pista = PISTAS[musica.pista];
@@ -180,8 +235,10 @@ function programarMusica() {
     if (pista.melodia[i]) notaMusica(pista.melodia[i], musica.siguiente, corchea * 0.9, "square", 0.06);
     const b = pista.bajo[i % pista.bajo.length];
     if (b) notaMusica(b, musica.siguiente, corchea * 0.95, "triangle", 0.14);
-    // Golpe de tambor (pitido grave corto) en cada tiempo, solo en las pistas que lo llevan.
-    if (pista.tambor && i % 2 === 0) notaMusica(i % 8 === 0 ? 36 : 31, musica.siguiente, 0.06, "square", 0.05);
+    if (pista.arpegio) notaMusica(pista.arpegio[i % pista.arpegio.length] + 12, musica.siguiente, corchea * 0.5, "square", 0.025);
+    // Tambor: bombo grave en cada tiempo; en las pistas "fuerte", también caja (ruido) a contratiempo.
+    if (pista.tambor && i % 2 === 0) notaMusica(i % 8 === 0 ? 36 : 31, musica.siguiente, 0.06, "square", 0.06);
+    if (pista.tambor === "fuerte" && i % 4 === 2) cajaRuido(musica.siguiente);
     musica.siguiente += corchea;
     musica.paso++;
   }
@@ -200,12 +257,18 @@ function pararMusica() {
   musica.pista = null;
 }
 
+// Del top 10 al top 6: épica 1; del 5 al 3: épica 2; final y batalla: épica 3.
+function pistaDeseada() {
+  if (estado.pantalla === "ganador") return batallaEnCurso ? "epica3" : "ganador";
+  const n = vistaPreviaJefe || (temaActual() ? estado.activos.length : 0);
+  if (n === 2) return "epica3";
+  if (n >= 3 && n <= 5) return "epica2";
+  if (n >= 6 && n <= 10) return "epica1";
+  return estado.pantalla === "votacion" ? "votacion" : "ronda";
+}
+
 function actualizarMusica(forzar = false) {
-  const deseada = !musicaActiva || !hayInteraccion || cortoVisible ? null
-    : esRondaJefe() ? "jefe"
-    : estado.pantalla === "votacion" ? "votacion"
-    : estado.pantalla === "ganador" ? "ganador"
-    : "ronda";
+  const deseada = !musicaActiva || !hayInteraccion || cortoVisible ? null : pistaDeseada();
   if (deseada === musica.pista) {
     // Si el audio estaba bloqueado, volver a encajar el ritmo con el reloj actual.
     if (forzar && musica.pista && audio) {
@@ -358,14 +421,16 @@ const BURLAS = [
 ];
 
 const PIROPOS = [
-  "{n}, la mente más brillante de esta sala. Adelante, reina.",
-  "Turno de {n}. Los demás, tomen apuntes.",
-  "{n}, tú no necesitas suerte: tienes cerebro.",
-  "Con ustedes, {n}: la verdadera ganadora moral.",
-  "{n}, ilumínanos con tu sabiduría.",
-  "{n}, el resto juega; tú das cátedra.",
-  "Le toca a {n}. Por fin alguien que sabe.",
-  "{n}, si todos fueran como tú, este juego no tendría chiste."
+  "{n}, eres súper crack. ¡Tú puedes!",
+  "Turno de {n}, la más crack del juego.",
+  "{n}, eres una genia. ¡Adelante!",
+  "Con ustedes, {n}: talento puro.",
+  "{n}, qué crack eres, de verdad.",
+  "{n}, brillas en cada pregunta.",
+  "{n}, eres la mejor. ¡Vamos con todo!",
+  "Aplausos para {n}, la súper crack.",
+  "{n}, inteligencia nivel experto. ¡A darle!",
+  "{n}, esta pregunta es tuya. ¡Eres crack!"
 ];
 
 function esGreta(nombre) {
@@ -380,7 +445,8 @@ function fraseParaTurno(nombre) {
     estado[clave] = barajar(lista.map((_, i) => i));
   }
   const indice = estado[clave].shift();
-  return lista[indice].replaceAll("{n}", nombre);
+  const frase = lista[indice].replaceAll("{n}", nombre);
+  return frase.charAt(0).toUpperCase() + frase.slice(1);
 }
 
 function turnosTerminados() {
@@ -401,7 +467,7 @@ function dibujar() {
   $("panel-efectos").hidden = estado.pantalla !== "config";
   $("btn-sonido").textContent = sonidoActivo ? "🔊" : "🔇";
   $("btn-musica").classList.toggle("apagado", !musicaActiva);
-  dibujarJefe();
+  dibujarTema();
   actualizarMusica();
 
   if (estado.pantalla === "config") dibujarConfig();
@@ -508,6 +574,7 @@ function dibujarVotacion(golpeado) {
 }
 
 function dibujarGanador() {
+  if (!batallaMostrada && mensajeFuera.hidden) iniciarBatalla();
   const ganador = estado.activos[0];
   $("nombre-ganador").textContent = ganador ? ganador.nombre : "";
 
@@ -548,26 +615,28 @@ function anadirJugador() {
 // ---------- Vista previa de efectos (portada) ----------
 
 function verCorto() {
-  mostrarCorto({ jefe: null, ronda: 1, quedan: estado.nombresConfig.length });
+  mostrarCorto({ tema: null, ronda: 1, quedan: estado.nombresConfig.length });
 }
 
 function verCortoJefe() {
-  mostrarCorto({ jefe: RONDAS_JEFE[10], ronda: 9, quedan: 10 });
+  const n = vistaPreviaJefe || 10;
+  mostrarCorto({ tema: TEMAS_TOP[n], ronda: 19 - n, quedan: n });
 }
 
-// Cada pulsación pasa al siguiente: top 10 → top 5 → top 3 → final.
+// Cada pulsación pasa al siguiente top: 10 → 9 → 8 → ... → final.
 function verRondaJefe() {
-  const orden = [10, 5, 3, 2];
+  const orden = [10, 9, 8, 7, 6, 5, 4, 3, 2];
   const i = orden.indexOf(vistaPreviaJefe);
   vistaPreviaJefe = orden[(i + 1) % orden.length];
-  $("btn-ver-ronda-jefe").textContent = "VER RONDA JEFE (" + RONDAS_JEFE[vistaPreviaJefe].top + ")";
+  const t = TEMAS_TOP[vistaPreviaJefe];
+  $("btn-ver-ronda-jefe").textContent = "VER TOPS: " + t.top + " " + t.titulo;
   dibujar();
   window.scrollTo(0, 0);
 }
 
 function salirVistaPrevia() {
   vistaPreviaJefe = null;
-  $("btn-ver-ronda-jefe").textContent = "VER RONDA JEFE";
+  $("btn-ver-ronda-jefe").textContent = "▶ VER TOPS (10 AL FINAL)";
   dibujar();
 }
 
@@ -668,6 +737,8 @@ function eliminarMasVotado() {
   if (estado.activos.length > 1) empezarTurnosDeRonda();
 
   estado.pantalla = estado.activos.length === 1 ? "ganador" : "ronda";
+  // La batalla final empieza al cerrar el "¡FUERA!", no antes.
+  if (estado.pantalla === "ganador") batallaMostrada = true;
   guardarEstado();
   dibujar();
   window.scrollTo(0, 0);
@@ -679,30 +750,32 @@ function eliminarMasVotado() {
 
 function cerrarMensajeFuera() {
   mensajeFuera.hidden = true;
-  if (estado.pantalla === "ganador") sonidos.ganador();
+  if (estado.pantalla === "ganador") iniciarBatalla();
   else mostrarCorto();
 }
 
-// ---------- Rondas jefe (Calavera Crack) ----------
+// ---------- Tops: Calavera Crack (10, 5, 3, 2) y mundos de videojuego (9, 8, 7, 6, 4) ----------
 
-const RONDAS_JEFE = {
-  10: { top: "¡TOP 10!", frase: "LA CALAVERA CRACK DESPIERTA" },
-  5:  { top: "¡TOP 5!",  frase: "EL CASTILLO EMPIEZA A ARDER" },
-  3:  { top: "¡TOP 3!",  frase: "NADIE SALE VIVO DE AQUÍ" },
-  2:  { top: "¡GRAN FINAL!", frase: "CARA A CARA CON LA CALAVERA" }
+const TEMAS_TOP = {
+  10: { tipo: "jefe", top: "¡TOP 10!", titulo: "CASTILLO CALAVERA", frase: "LA CALAVERA CRACK DESPIERTA" },
+  9:  { tipo: "hielo", top: "¡TOP 9!", titulo: "MUNDO HIELO", frase: "CUIDADO: EL SUELO RESBALA", icono: "❄️" },
+  8:  { tipo: "espacio", top: "¡TOP 8!", titulo: "GALAXIA ARCADE", frase: "ESQUIVA METEORITOS Y RESPONDE", icono: "🚀" },
+  7:  { tipo: "selva", top: "¡TOP 7!", titulo: "SELVA PERDIDA", frase: "SOLO LOS LISTOS SALEN DE AQUI", icono: "🌴" },
+  6:  { tipo: "fantasma", top: "¡TOP 6!", titulo: "MANSION FANTASMA", frase: "ALGO TE ESTA MIRANDO...", icono: "👻" },
+  5:  { tipo: "jefe", top: "¡TOP 5!", titulo: "CASTILLO CALAVERA", frase: "EL CASTILLO EMPIEZA A ARDER" },
+  4:  { tipo: "ciber", top: "¡TOP 4!", titulo: "CIUDAD NEON", frase: "ULTIMA PARADA ANTES DEL TOP 3", icono: "🌆" },
+  3:  { tipo: "jefe", top: "¡TOP 3!", titulo: "CASTILLO CALAVERA", frase: "NADIE SALE VIVO DE AQUI" },
+  2:  { tipo: "jefe", top: "¡GRAN FINAL!", titulo: "CASTILLO CALAVERA", frase: "CARA A CARA CON LA CALAVERA" }
 };
+const TIPOS_MUNDO = ["hielo", "espacio", "selva", "fantasma", "ciber"];
 
-// Vista previa desde la portada (10, 5, 3 o 2); no toca la partida.
+// Vista previa desde la portada; no toca la partida.
 let vistaPreviaJefe = null;
 
-function jefeActual() {
-  if (vistaPreviaJefe) return RONDAS_JEFE[vistaPreviaJefe];
+function temaActual() {
+  if (vistaPreviaJefe) return TEMAS_TOP[vistaPreviaJefe];
   const enJuego = estado.pantalla === "ronda" || estado.pantalla === "votacion";
-  return enJuego ? RONDAS_JEFE[estado.activos.length] || null : null;
-}
-
-function esRondaJefe() {
-  return Boolean(jefeActual());
+  return enJuego ? TEMAS_TOP[estado.activos.length] || null : null;
 }
 
 // Calavera Crack: villano original en pixel art (calavera con corona).
@@ -724,46 +797,73 @@ const CALAVERA_SVG =
   '<rect x="7" y="10" width="1" height="1" fill="#111"/><rect x="9" y="10" width="1" height="1" fill="#111"/></g>' +
   '</svg>';
 
-function dibujarJefe() {
-  const jefe = jefeActual();
-  document.body.classList.toggle("modo-jefe", Boolean(jefe));
+function iconoTema(tema) {
+  return tema.tipo === "jefe" ? CALAVERA_SVG : '<span class="icono-mundo">' + tema.icono + "</span>";
+}
+
+function dibujarTema() {
+  const tema = temaActual();
+  const body = document.body;
+  body.classList.toggle("modo-jefe", Boolean(tema && tema.tipo === "jefe"));
+  body.classList.toggle("modo-mundo", Boolean(tema && tema.tipo !== "jefe"));
+  TIPOS_MUNDO.forEach((t) => body.classList.toggle("tema-" + t, Boolean(tema && tema.tipo === t)));
   $("btn-salir-vista").hidden = !vistaPreviaJefe;
+
   const banner = $("banner-jefe");
-  banner.hidden = !jefe;
-  if (jefe) {
-    if (!banner.querySelector(".calavera")) banner.insertAdjacentHTML("afterbegin", CALAVERA_SVG);
-    $("banner-jefe-top").textContent = jefe.top;
-    $("banner-jefe-frase").textContent = jefe.frase;
+  banner.hidden = !tema;
+  if (tema) {
+    if (banner.dataset.tipo !== tema.tipo) {
+      $("banner-icono").innerHTML = iconoTema(tema);
+      banner.dataset.tipo = tema.tipo;
+    }
+    $("banner-jefe-top").textContent = tema.top;
+    $("banner-jefe-frase").textContent = tema.titulo + ": " + tema.frase;
   }
 }
+
+// Partículas del decorado (copos, estrellas, hojas, fantasmas, neones).
+(function crearParticulas() {
+  const caja = document.querySelector(".particulas");
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement("span");
+    p.className = "particula";
+    p.style.setProperty("--x", Math.random() * 100 + "vw");
+    p.style.setProperty("--y", Math.random() * 70 + "vh");
+    p.style.setProperty("--dur", 5 + Math.random() * 7 + "s");
+    p.style.setProperty("--retraso", -Math.random() * 12 + "s");
+    caja.append(p);
+  }
+})();
 
 // ---------- Corto de transición entre rondas ----------
 
 let temporizadorCorto = null;
 
-// opciones (solo para la vista previa): { jefe, ronda, quedan }
+// opciones (solo para la vista previa): { tema, ronda, quedan }
 function mostrarCorto(opciones = {}) {
   const corto = $("corto");
-  const jefe = "jefe" in opciones ? opciones.jefe : RONDAS_JEFE[estado.activos.length];
+  const tema = "tema" in opciones ? opciones.tema : TEMAS_TOP[estado.activos.length] || null;
   const ronda = opciones.ronda || estado.ronda;
   const quedan = opciones.quedan || estado.activos.length;
+  const esJefe = Boolean(tema && tema.tipo === "jefe");
 
   $("corto-ronda").textContent = "RONDA " + ronda;
   $("corto-quedan").textContent = "QUEDAN " + quedan + " JUGADORES";
-  $("corto-top").textContent = jefe ? jefe.top : "";
-  $("corto-top").hidden = !jefe;
-  $("corto-calavera").innerHTML = jefe ? CALAVERA_SVG : "";
-  corto.classList.toggle("corto-jefe", Boolean(jefe));
+  $("corto-top").textContent = tema ? tema.top : "";
+  $("corto-top").hidden = !tema;
+  $("corto-mundo").textContent = tema ? tema.titulo : "";
+  $("corto-mundo").hidden = !tema;
+  $("corto-calavera").innerHTML = tema ? iconoTema(tema) : "";
+  corto.className = "corto" + (esJefe ? " corto-jefe" : "") + (tema && !esJefe ? " corto-mundo corto-tema-" + tema.tipo : "");
 
   // Reiniciar las animaciones cada vez que aparece.
-  corto.classList.remove("activo");
   corto.hidden = false;
   void corto.offsetWidth;
   corto.classList.add("activo");
 
   cortoVisible = true;
   actualizarMusica();
-  if (jefe) sonidos.cortoJefe(); else sonidos.corto();
+  if (esJefe) sonidos.cortoJefe(); else sonidos.corto();
 
   clearTimeout(temporizadorCorto);
   temporizadorCorto = setTimeout(cerrarCorto, 4000);
@@ -776,9 +876,76 @@ function cerrarCorto() {
   actualizarMusica();
 }
 
+// ---------- Batalla final: el ganador contra el 2.º lugar ----------
+
+const PRINCESA_SVG =
+  '<svg viewBox="0 0 12 14" width="48" height="56" shape-rendering="crispEdges" aria-hidden="true">' +
+  '<rect x="4" y="0" width="1" height="1" fill="#ffc21a"/><rect x="6" y="0" width="1" height="1" fill="#ffc21a"/>' +
+  '<rect x="8" y="0" width="1" height="1" fill="#ffc21a"/><rect x="4" y="1" width="5" height="1" fill="#ffc21a"/>' +
+  '<rect x="6" y="1" width="1" height="1" fill="#18d1c2"/>' +
+  '<rect x="3" y="2" width="7" height="1" fill="#5a2d0c"/>' +
+  '<rect x="2" y="3" width="2" height="4" fill="#5a2d0c"/><rect x="9" y="3" width="2" height="4" fill="#5a2d0c"/>' +
+  '<rect x="4" y="3" width="5" height="3" fill="#f1c27d"/><rect x="5" y="4" width="1" height="1" fill="#111"/>' +
+  '<rect x="7" y="4" width="1" height="1" fill="#111"/><rect x="6" y="5" width="1" height="1" fill="#e85a8a"/>' +
+  '<rect x="5" y="6" width="3" height="1" fill="#f1c27d"/>' +
+  '<rect x="3" y="7" width="7" height="3" fill="#18b3a8"/><rect x="2" y="8" width="1" height="2" fill="#f1c27d"/>' +
+  '<rect x="10" y="8" width="1" height="2" fill="#f1c27d"/><rect x="6" y="8" width="1" height="1" fill="#ffc21a"/>' +
+  '<rect x="2" y="10" width="9" height="2" fill="#18b3a8"/><rect x="1" y="12" width="11" height="2" fill="#0e7a72"/>' +
+  '</svg>';
+
+let temporizadoresBatalla = [];
+let batallaMostrada = false;
+
+function pararBatalla() {
+  temporizadoresBatalla.forEach(clearTimeout);
+  temporizadoresBatalla = [];
+  batallaEnCurso = false;
+}
+
+function iniciarBatalla() {
+  pararBatalla();
+  batallaMostrada = true;
+  const ganador = estado.activos[0] ? estado.activos[0].nombre : "";
+  const ultimo = estado.eliminados[estado.eliminados.length - 1];
+  const villano = ultimo ? ultimo.nombre : "LA CALAVERA";
+
+  $("batalla-heroe-nombre").textContent = ganador;
+  $("batalla-villano-nombre").textContent = villano;
+  $("batalla-vida-nombre").textContent = villano;
+  $("batalla-final").innerHTML = "";
+  $("batalla-final").append(
+    document.createTextNode("¡" + ganador + " DERROTO A " + villano + "!"),
+    document.createElement("br"),
+    document.createTextNode("Y SE LLEVA EL PREMIO")
+  );
+  const heroe = $("batalla-heroe-cuerpo");
+  if (!heroe.firstChild) heroe.innerHTML = document.querySelector(".navi-sprite").outerHTML;
+  if (!$("batalla-villano-cuerpo").firstChild) $("batalla-villano-cuerpo").innerHTML = CALAVERA_SVG;
+  if (!$("batalla-princesa").firstChild) $("batalla-princesa").innerHTML = PRINCESA_SVG;
+
+  const batalla = $("batalla");
+  batalla.classList.remove("activa");
+  void batalla.offsetWidth;
+  batalla.classList.add("activa");
+
+  batallaEnCurso = true;
+  actualizarMusica();
+  const en = (seg, fn) => temporizadoresBatalla.push(setTimeout(fn, seg * 1000));
+  [1.12, 2.4, 3.68].forEach((t) => en(t, sonidos.fuego));
+  [2.08, 3.36, 4.64].forEach((t) => en(t, sonidos.golpe));
+  en(4.9, sonidos.fuera);
+  en(7, () => {
+    batallaEnCurso = false;
+    actualizarMusica();
+    sonidos.ganador();
+  });
+}
+
 function deshacerEliminacion() {
   const ultimo = estado.eliminados.pop();
   if (!ultimo) return;
+  pararBatalla();
+  batallaMostrada = false;
 
   ocultarAviso(avisoVotacion);
   estado.activos.splice(ultimo.posicion, 0, { nombre: ultimo.nombre, votos: 0 });
@@ -797,6 +964,8 @@ function reiniciarJuego() {
 
   ocultarAviso(avisoVotacion);
   ocultarAviso(avisoConfig);
+  pararBatalla();
+  batallaMostrada = false;
   estado = estadoInicial(estado.nombresConfig);
   guardarEstado();
   dibujar();
@@ -835,6 +1004,7 @@ $("btn-ver-corto").addEventListener("click", verCorto);
 $("btn-ver-corto-jefe").addEventListener("click", verCortoJefe);
 $("btn-ver-ronda-jefe").addEventListener("click", verRondaJefe);
 $("btn-salir-vista").addEventListener("click", salirVistaPrevia);
+$("btn-repetir-batalla").addEventListener("click", iniciarBatalla);
 
 // Letras de "TRIVIA MEGA CRACK" del corto, cada una con su color y su retraso de salto.
 ["TRIVIA", "MEGA CRACK"].forEach((linea, l) => {

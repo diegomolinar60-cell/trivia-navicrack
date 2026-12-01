@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Trivia Navicrack</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <!-- Decorado de fondo (solo visual) -->
@@ -15,6 +15,9 @@
     <div class="colina colina-1"></div>
     <div class="colina colina-2"></div>
     <div class="suelo"></div>
+
+    <!-- Partículas de los mundos (copos, estrellas, hojas, fantasmas, neones) -->
+    <div class="particulas"></div>
 
     <!-- Castillo de lava (solo en rondas jefe) -->
     <div class="lava">
@@ -74,6 +77,7 @@
 
     <!-- Cartel de ronda jefe: la Calavera Crack (se rellena desde app.js) -->
     <div id="banner-jefe" class="banner-jefe" hidden>
+      <div id="banner-icono" class="banner-icono"></div>
       <div class="banner-jefe-texto">
         <p id="banner-jefe-top" class="banner-jefe-top"></p>
         <p id="banner-jefe-frase" class="banner-jefe-frase"></p>
@@ -95,9 +99,9 @@
       <h2>VER EFECTOS</h2>
       <p class="nota-efectos">Prueba los efectos sin jugar. No cambia la partida.</p>
       <button type="button" id="btn-ver-corto" class="btn btn-secundario">▶ VER CORTO DE RONDA</button>
-      <button type="button" id="btn-ver-corto-jefe" class="btn btn-secundario">▶ VER CORTO JEFE</button>
-      <button type="button" id="btn-ver-ronda-jefe" class="btn btn-secundario">▶ VER RONDA JEFE</button>
-      <p class="nota-efectos">VERSIÓN 5</p>
+      <button type="button" id="btn-ver-corto-jefe" class="btn btn-secundario">▶ VER CORTO DEL TOP</button>
+      <button type="button" id="btn-ver-ronda-jefe" class="btn btn-secundario">▶ VER TOPS (10 AL FINAL)</button>
+      <p class="nota-efectos">VERSIÓN 6</p>
     </section>
 
     <!-- Pantalla 2: Ronda en juego -->
@@ -127,6 +131,33 @@
 
     <!-- Pantalla 4: Ganador -->
     <section id="pantalla-ganador" class="panel panel-ganador" hidden>
+      <!-- Batalla final: el ganador contra el 2.º lugar, y se lleva el premio -->
+      <div id="batalla" class="batalla" aria-label="Batalla final">
+        <p class="batalla-titulo">¡BATALLA FINAL!</p>
+        <div class="batalla-vida">
+          <span id="batalla-vida-nombre"></span>
+          <div class="vida-barra"><div class="vida-relleno"></div></div>
+        </div>
+        <div class="batalla-plataforma"></div>
+        <div class="batalla-princesa-caja">
+          <div id="batalla-princesa" class="batalla-princesa"></div>
+          <div class="batalla-barrotes"></div>
+          <p class="batalla-etiqueta">PREMIO</p>
+        </div>
+        <div class="batalla-villano">
+          <div id="batalla-villano-cuerpo" class="batalla-villano-cuerpo"></div>
+          <p id="batalla-villano-nombre" class="batalla-etiqueta etiqueta-villano"></p>
+        </div>
+        <div class="batalla-proyectil"></div>
+        <div class="batalla-heroe">
+          <div id="batalla-heroe-cuerpo" class="batalla-heroe-cuerpo"></div>
+          <p id="batalla-heroe-nombre" class="batalla-etiqueta etiqueta-heroe"></p>
+        </div>
+        <div class="batalla-corazon">♥</div>
+        <p id="batalla-final" class="batalla-final"></p>
+        <div class="batalla-suelo"></div>
+      </div>
+      <button type="button" id="btn-repetir-batalla" class="btn btn-secundario">VER LA BATALLA OTRA VEZ</button>
       <h2>¡NIVEL COMPLETADO!</h2>
       <p class="subtitulo">GANADOR</p>
       <p id="nombre-ganador" class="ganador"></p>
@@ -164,12 +195,13 @@
       </div>
       <div id="corto-calavera" class="corto-calavera"></div>
       <p id="corto-top" class="corto-top" hidden></p>
+      <p id="corto-mundo" class="corto-mundo-titulo" hidden></p>
       <p id="corto-ronda" class="corto-ronda"></p>
       <p id="corto-quedan" class="corto-quedan"></p>
       <p class="mensaje-pista">Toca para saltar</p>
     </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

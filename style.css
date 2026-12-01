@@ -1078,3 +1078,567 @@ body.modo-jefe {
   margin-top: 10px;
   color: var(--negro);
 }
+
+/* =========================================================
+   MUNDOS DE VIDEOJUEGO (top 9, 8, 7, 6 y 4) — estilos propios
+   ========================================================= */
+
+body.tema-hielo {
+  --m-fondo: linear-gradient(#cdeeff 0%, #7cc7f2 100%);
+  --m-suelo: #e8f6ff; --m-linea: #9fd3f0;
+  --m-caja: #a8e0ff; --m-claro: #e6f7ff; --m-oscuro: #4f9fcf; --m-texto: #0b3a5a;
+  --m-acento: #2b7bd6;
+}
+body.tema-espacio {
+  --m-fondo: radial-gradient(ellipse at 50% 30%, #2a0f5e 0%, #0a0322 55%, #000 100%);
+  --m-suelo: #2a2a40; --m-linea: #111122;
+  --m-caja: #1c1c3a; --m-claro: #3d3d7a; --m-oscuro: #0a0a1a; --m-texto: #7dffb0;
+  --m-acento: #7dffb0;
+}
+body.tema-selva {
+  --m-fondo: linear-gradient(#3f9b3a 0%, #1d5a20 60%, #0d3310 100%);
+  --m-suelo: #6b4423; --m-linea: #3d2512;
+  --m-caja: #8d6e46; --m-claro: #b8956a; --m-oscuro: #553c22; --m-texto: #fff;
+  --m-acento: #b6ff5c;
+}
+body.tema-fantasma {
+  --m-fondo: linear-gradient(#120a26 0%, #2d1650 60%, #4a2a73 100%);
+  --m-suelo: #3a3348; --m-linea: #1c1826;
+  --m-caja: #4b3f66; --m-claro: #6f5f96; --m-oscuro: #261e3c; --m-texto: #eee2ff;
+  --m-acento: #c59bff;
+}
+body.tema-ciber {
+  --m-fondo: linear-gradient(#0d0020 0%, #3a0057 60%, #ff2fa0 100%);
+  --m-suelo: #12002b; --m-linea: #00e5ff;
+  --m-caja: #1a0033; --m-claro: #ff2fa0; --m-oscuro: #00b8d4; --m-texto: #00f0ff;
+  --m-acento: #ff2fa0;
+}
+
+body.modo-mundo {
+  background: var(--m-fondo) fixed;
+}
+
+.modo-mundo .suelo {
+  background-color: var(--m-suelo);
+  background-image:
+    linear-gradient(var(--m-linea) 3px, transparent 3px),
+    linear-gradient(90deg, var(--m-linea) 3px, transparent 3px);
+}
+
+.tema-espacio .nube, .tema-selva .nube, .tema-fantasma .nube, .tema-ciber .nube,
+.tema-espacio .colina, .tema-ciber .colina {
+  display: none;
+}
+
+.tema-hielo .colina { background: #f4fbff; border-color: #9fd3f0; }
+.tema-selva .colina { background: #2b7a2b; border-color: #0f3d14; }
+.tema-fantasma .colina { background: #241a3a; border-color: #120a26; }
+
+/* Cuadrícula de neón en el suelo de la ciudad */
+.tema-ciber .suelo {
+  border-top-color: #ff2fa0;
+  box-shadow: 0 -4px 18px #ff2fa0;
+}
+
+.modo-mundo h1 {
+  text-shadow:
+    4px 4px 0 var(--negro),
+    -2px -2px 0 var(--negro),
+    2px -2px 0 var(--negro),
+    -2px 2px 0 var(--negro),
+    0 0 18px var(--m-acento);
+}
+
+.modo-mundo .marcador,
+.modo-mundo .turno {
+  border-color: var(--m-acento);
+}
+
+.modo-mundo .caja {
+  color: var(--m-texto);
+  background: var(--m-caja);
+  box-shadow:
+    inset 4px 4px 0 var(--m-claro),
+    inset -4px -4px 0 var(--m-oscuro),
+    4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.modo-mundo .caja-boton {
+  color: var(--m-texto);
+}
+
+.modo-mundo .caja.caja-turno {
+  color: var(--negro);
+  background: var(--blanco);
+}
+
+.modo-mundo .caja.caja-jugado {
+  color: #ddd;
+  background: #5a5a66;
+  box-shadow: inset 4px 4px 0 #6e6e7a, inset -4px -4px 0 #3a3a44, 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.modo-mundo .caja.caja-lider {
+  color: var(--blanco);
+  background: var(--rojo);
+  box-shadow:
+    inset 4px 4px 0 #ff7a70,
+    inset -4px -4px 0 var(--rojo-oscuro),
+    0 0 16px var(--m-acento);
+}
+
+.modo-mundo .caja.caja-lider .caja-boton {
+  color: var(--blanco);
+}
+
+.modo-mundo .panel {
+  color: var(--blanco);
+  background: rgba(10, 10, 20, 0.85);
+}
+
+.modo-mundo .banner-jefe {
+  border-color: var(--m-acento);
+  box-shadow: 0 0 0 4px #111, 0 0 24px var(--m-acento);
+  animation: none;
+}
+
+.modo-mundo .banner-jefe-top {
+  color: var(--m-acento);
+  text-shadow: 3px 3px 0 #000;
+}
+
+.banner-icono {
+  flex: none;
+}
+
+.icono-mundo {
+  display: inline-block;
+  font-size: 48px;
+  line-height: 1;
+  animation: flotar-calavera 1.4s ease-in-out infinite alternate;
+}
+
+/* ---------- Partículas de cada mundo ---------- */
+
+.particulas {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+
+body.modo-mundo .particulas {
+  display: block;
+}
+
+.particula {
+  position: absolute;
+  left: var(--x);
+  top: -30px;
+  animation-duration: var(--dur);
+  animation-delay: var(--retraso);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Hielo: copos que caen */
+.tema-hielo .particula {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  box-shadow: 0 0 6px #fff;
+  animation-name: caer-copo;
+}
+
+@keyframes caer-copo {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(40px, 110vh); }
+}
+
+/* Espacio: estrellas fugaces */
+.tema-espacio .particula {
+  left: auto;
+  right: -20px;
+  top: var(--y);
+  width: 4px;
+  height: 4px;
+  background: #fff;
+  box-shadow: 8px 0 0 rgba(255, 255, 255, 0.5), 16px 0 0 rgba(255, 255, 255, 0.25);
+  animation-name: estrella-fugaz;
+}
+
+@keyframes estrella-fugaz {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-115vw); }
+}
+
+/* Selva: hojas que caen girando */
+.tema-selva .particula {
+  width: 14px;
+  height: 8px;
+  background: #7fd94a;
+  border-radius: 0 10px;
+  animation-name: caer-hoja;
+}
+
+@keyframes caer-hoja {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  50%  { transform: translate(-40px, 55vh) rotate(180deg); }
+  100% { transform: translate(20px, 110vh) rotate(360deg); }
+}
+
+/* Mansión: fantasmas que flotan */
+.tema-fantasma .particula {
+  top: var(--y);
+  width: 26px;
+  height: 30px;
+  border-radius: 13px 13px 4px 4px;
+  background:
+    radial-gradient(circle at 35% 40%, #221 2px, transparent 3px),
+    radial-gradient(circle at 65% 40%, #221 2px, transparent 3px),
+    rgba(255, 255, 255, 0.8);
+  animation-name: flotar-fantasma;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+
+@keyframes flotar-fantasma {
+  0%   { transform: translate(0, 0); opacity: 0.15; }
+  50%  { opacity: 0.8; }
+  100% { transform: translate(40px, -30px); opacity: 0.15; }
+}
+
+/* Ciudad neón: cuadros de neón que suben */
+.tema-ciber .particula {
+  top: auto;
+  bottom: -20px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #00e5ff;
+  box-shadow: 0 0 8px #00e5ff;
+  animation-name: subir-neon;
+}
+
+.tema-ciber .particula:nth-child(even) {
+  border-color: #ff2fa0;
+  box-shadow: 0 0 8px #ff2fa0;
+}
+
+@keyframes subir-neon {
+  from { transform: translateY(0) rotate(0deg); }
+  to   { transform: translateY(-115vh) rotate(180deg); }
+}
+
+/* ---------- Corto de cada mundo ---------- */
+
+.corto-mundo-titulo {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--blanco);
+  text-shadow: 3px 3px 0 #000;
+}
+
+.corto.activo .corto-mundo-titulo {
+  animation: aparecer-tarde 0.4s 1.45s both;
+}
+
+.corto-calavera .icono-mundo {
+  font-size: 80px;
+  margin-top: 8px;
+}
+
+.corto-mundo .corto-fondo { background-size: 40px 40px, 70px 70px; }
+.corto-tema-hielo .corto-fondo    { background-color: #1d5f8f; }
+.corto-tema-espacio .corto-fondo  { background-color: #0a0322; }
+.corto-tema-selva .corto-fondo    { background-color: #12451a; }
+.corto-tema-fantasma .corto-fondo { background-color: #22123d; }
+.corto-tema-ciber .corto-fondo    { background-color: #3a0057; }
+
+.corto-tema-hielo .corto-top    { color: #9fe3ff; text-shadow: 4px 4px 0 #000, 0 0 18px #2b7bd6; }
+.corto-tema-espacio .corto-top  { color: #7dffb0; text-shadow: 4px 4px 0 #000, 0 0 18px #7dffb0; }
+.corto-tema-selva .corto-top    { color: #b6ff5c; text-shadow: 4px 4px 0 #000, 0 0 18px #2fb34a; }
+.corto-tema-fantasma .corto-top { color: #c59bff; text-shadow: 4px 4px 0 #000, 0 0 18px #7b3fe4; }
+.corto-tema-ciber .corto-top    { color: #ff2fa0; text-shadow: 4px 4px 0 #000, 0 0 18px #00e5ff; }
+
+/* =========================================================
+   BATALLA FINAL (pantalla del ganador) — dura 8 s
+   ========================================================= */
+
+.batalla {
+  position: relative;
+  height: 320px;
+  margin: -16px -12px 16px;
+  overflow: hidden;
+  color: var(--blanco);
+  background: linear-gradient(#140303 0%, #4a0b05 60%, #8f1d07 100%);
+  border-bottom: 4px solid var(--negro);
+}
+
+.batalla-suelo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px;
+  background-color: #4a4757;
+  background-image:
+    linear-gradient(#24222c 3px, transparent 3px),
+    linear-gradient(90deg, #24222c 3px, transparent 3px);
+  background-size: 32px 16px, 32px 32px;
+  border-top: 4px solid #111;
+  box-shadow: inset 0 -10px 0 #ff5a00;
+}
+
+.batalla-titulo {
+  position: absolute;
+  top: 40%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-size: 22px;
+  color: #ffc21a;
+  text-shadow: 4px 4px 0 #000;
+  opacity: 0;
+  z-index: 3;
+}
+
+.batalla-vida {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  left: 40%;
+  font-size: 9px;
+  text-align: right;
+}
+
+.vida-barra {
+  height: 12px;
+  margin-top: 4px;
+  background: #222;
+  border: 2px solid #fff;
+}
+
+.vida-relleno {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(#ff7a70, var(--rojo));
+}
+
+.batalla-etiqueta {
+  margin: 4px 0 0;
+  font-size: 9px;
+  white-space: nowrap;
+  text-align: center;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.etiqueta-heroe { color: #ffd23f; }
+.etiqueta-villano { color: #ff7a70; }
+
+.batalla-heroe {
+  position: absolute;
+  left: -15%;
+  bottom: 40px;
+  width: 48px;
+  z-index: 2;
+}
+
+.batalla-heroe-cuerpo svg {
+  display: block;
+  filter: drop-shadow(2px 0 0 #111) drop-shadow(-2px 0 0 #111) drop-shadow(0 2px 0 #111) drop-shadow(0 -2px 0 #111);
+}
+
+.batalla-heroe .etiqueta-heroe {
+  margin-left: 50%;
+  transform: translateX(-50%);
+  display: inline-block;
+}
+
+.batalla-villano {
+  position: absolute;
+  left: 52%;
+  bottom: 60px;
+  width: 110px;
+}
+
+.batalla-villano .calavera {
+  width: 110px;
+}
+
+.batalla-proyectil {
+  position: absolute;
+  left: 55%;
+  bottom: 70px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fff3a0 0 20%, #ffb000 45%, #ff3b00 75%);
+  box-shadow: 0 0 12px #ff5a00;
+  opacity: 0;
+}
+
+.batalla-plataforma {
+  position: absolute;
+  right: 2%;
+  bottom: 176px;
+  width: 80px;
+  height: 14px;
+  background: #4a4757;
+  border: 3px solid #111;
+}
+
+.batalla-princesa-caja {
+  position: absolute;
+  right: calc(2% + 16px);
+  bottom: 190px;
+  width: 48px;
+}
+
+.batalla-princesa svg {
+  display: block;
+  filter: drop-shadow(2px 0 0 #111) drop-shadow(-2px 0 0 #111) drop-shadow(0 2px 0 #111) drop-shadow(0 -2px 0 #111);
+}
+
+.batalla-princesa-caja .batalla-etiqueta {
+  color: #18d1c2;
+}
+
+.batalla-barrotes {
+  position: absolute;
+  inset: -6px -8px 14px;
+  border: 3px solid #999;
+  background: repeating-linear-gradient(90deg, transparent 0 8px, #999 8px 11px);
+}
+
+.batalla-corazon {
+  position: absolute;
+  left: 70%;
+  bottom: 120px;
+  font-size: 34px;
+  color: #ff3b6b;
+  text-shadow: 3px 3px 0 #000;
+  opacity: 0;
+}
+
+.batalla-final {
+  position: absolute;
+  top: 46px;
+  left: 8px;
+  right: 8px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #ffc21a;
+  text-shadow: 3px 3px 0 #000;
+  opacity: 0;
+  word-break: break-word;
+}
+
+/* --- Línea de tiempo (8 s) --- */
+.batalla.activa .batalla-heroe     { animation: heroe-batalla 8s linear both; }
+.batalla.activa .batalla-villano   { animation: villano-batalla 8s linear both; }
+.batalla.activa .batalla-villano-cuerpo { animation: flotar-calavera 0.8s ease-in-out infinite alternate; }
+.batalla.activa .vida-relleno      { animation: vida-batalla 8s steps(1) both; }
+.batalla.activa .batalla-vida      { animation: ocultar-vida 8s linear both; }
+.batalla.activa .batalla-proyectil { animation: proyectil-batalla 8s linear both; }
+.batalla.activa .batalla-princesa-caja { animation: princesa-batalla 8s ease-in-out both; }
+.batalla.activa .batalla-plataforma { animation: ocultar-plataforma 8s linear both; }
+.batalla.activa .batalla-barrotes  { animation: abrir-jaula 8s linear both; }
+.batalla.activa .batalla-corazon   { animation: corazon-batalla 8s ease-out both; }
+.batalla.activa .batalla-titulo    { animation: titulo-batalla 8s linear both; }
+.batalla.activa .batalla-final     { animation: final-batalla 8s linear both; }
+
+@keyframes heroe-batalla {
+  0%   { left: -15%; bottom: 40px; }
+  12%  { left: 12%; bottom: 40px; }
+  18%  { left: 12%; bottom: 40px; }
+  22%  { left: 30%; bottom: 160px; }
+  26%  { left: 44%; bottom: 100px; }
+  30%  { left: 12%; bottom: 40px; }
+  34%  { left: 12%; bottom: 40px; }
+  38%  { left: 30%; bottom: 160px; }
+  42%  { left: 44%; bottom: 100px; }
+  46%  { left: 12%; bottom: 40px; }
+  50%  { left: 12%; bottom: 40px; }
+  54%  { left: 30%; bottom: 160px; }
+  58%  { left: 44%; bottom: 100px; }
+  62%  { left: 12%; bottom: 40px; }
+  72%  { left: 12%; bottom: 40px; }
+  84%  { left: 58%; bottom: 40px; }
+  100% { left: 58%; bottom: 40px; }
+}
+
+@keyframes villano-batalla {
+  0%, 25%, 28%, 41%, 44%, 57%, 60% { transform: translate(0, 0) rotate(0deg); opacity: 1; filter: none; }
+  26%, 42%, 58% { transform: translate(16px, -6px); filter: brightness(3); }
+  70%  { transform: translate(30px, 260px) rotate(220deg); opacity: 0; }
+  100% { transform: translate(30px, 260px) rotate(220deg); opacity: 0; }
+}
+
+@keyframes vida-batalla {
+  0%   { width: 100%; }
+  26%  { width: 66%; }
+  42%  { width: 33%; }
+  58%  { width: 0%; }
+  100% { width: 0%; }
+}
+
+@keyframes ocultar-vida {
+  0%, 62% { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
+
+@keyframes proyectil-batalla {
+  0%, 13.9%  { left: 55%; opacity: 0; }
+  14%        { left: 55%; opacity: 1; }
+  22%        { left: -10%; opacity: 1; }
+  22.1%, 29.9% { left: 55%; opacity: 0; }
+  30%        { left: 55%; opacity: 1; }
+  38%        { left: -10%; opacity: 1; }
+  38.1%, 45.9% { left: 55%; opacity: 0; }
+  46%        { left: 55%; opacity: 1; }
+  54%        { left: -10%; opacity: 1; }
+  54.1%, 100% { left: 55%; opacity: 0; }
+}
+
+@keyframes princesa-batalla {
+  0%, 66% { bottom: 190px; }
+  78%, 100% { bottom: 40px; }
+}
+
+@keyframes ocultar-plataforma {
+  0%, 64% { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
+
+@keyframes abrir-jaula {
+  0%, 62% { opacity: 1; transform: translateY(0); }
+  68%, 100% { opacity: 0; transform: translateY(-60px); }
+}
+
+@keyframes corazon-batalla {
+  0%, 84% { opacity: 0; transform: scale(0); }
+  88% { opacity: 1; transform: scale(1.5); }
+  92%, 100% { opacity: 1; transform: scale(1) translateY(-6px); }
+}
+
+@keyframes titulo-batalla {
+  0%   { opacity: 0; transform: scale(0.4); }
+  3%   { opacity: 1; transform: scale(1.1); }
+  5%, 12% { opacity: 1; transform: scale(1); }
+  16%, 100% { opacity: 0; transform: scale(1); }
+}
+
+@keyframes final-batalla {
+  0%, 86% { opacity: 0; transform: translateY(-10px); }
+  90%, 100% { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+  }
+}
+
+#btn-repetir-batalla {
+  margin: 0 0 16px;
+}
